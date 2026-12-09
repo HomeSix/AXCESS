@@ -20,7 +20,7 @@
 | 1 | Schema + models + seed foundation | ✅ |
 | 2 | Auth, roles, scoping | ✅ |
 | 3 | Organisation (branches, provisioning) | ✅ |
-| 4 | Staff directory | ⬜ |
+| 4 | Staff directory | ✅ |
 | 5 | Shift scheduling | ⬜ |
 | 6 | Coverage engine (core) | ⬜ |
 | 7 | Shift validation integration | ⬜ |
@@ -168,15 +168,15 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 **Goal:** admin/manager can manage staff with correct scoping and escalation rules.
 
-- [ ] **P4-T1** `StaffController@index`: paginate 12, search name/email/employee_no, filters
+- [x] **P4-T1** `StaffController@index`: paginate 12, search name/email/employee_no, filters
   role/status/branch(admin), branch-scoped for non-admin. — `FR-STAFF-1`
-- [ ] **P4-T2** `create/store`: validation §10; manager forced `role=staff` + own branch. — `FR-STAFF-3`
-- [ ] **P4-T3** `edit/update`: admin any; manager only own `staff`; password optional. — `FR-STAFF-4`
-- [ ] **P4-T4** `destroy`: block self-delete; manager scope; cascade documented. — `FR-STAFF-5`
-- [ ] **P4-T5** Department-belongs-to-branch check. — `BR-STAFF-6`
-- [ ] **P4-T6** Password hashing via model cast; hide password/remember_token. — `NFR-SEC`
-- [ ] **P4-T7** Audit `staff.created/updated/deleted`. — `FR-AUDIT-2`
-- [ ] **P4-T8** Blade index/create/edit/shared form with role/branch/department/position fields.
+- [x] **P4-T2** `create/store`: validation §10; manager forced `role=staff` + own branch. — `FR-STAFF-3`
+- [x] **P4-T3** `edit/update`: admin any; manager only own `staff`; password optional. — `FR-STAFF-4`
+- [x] **P4-T4** `destroy`: block self-delete; manager scope; cascade documented. — `FR-STAFF-5`
+- [x] **P4-T5** Department-belongs-to-branch check. — `BR-STAFF-6`
+- [x] **P4-T6** Password hashing via model cast; hide password/remember_token. — `NFR-SEC`
+- [x] **P4-T7** Audit `staff.created/updated/deleted`. — `FR-AUDIT-2`
+- [x] **P4-T8** Blade index/create/edit/shared form with role/branch/department/position fields.
 
 **Tests**
 - [ ] Manager can create staff only in own branch, forced `role=staff`.
