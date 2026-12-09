@@ -195,19 +195,19 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 **Goal:** create/edit/delete shifts with breaks, overnight handling, scoping, and a JSON feed.
 
-- [ ] **P5-T1** `ScheduleController@index`: week param (Monday start), `view`, `branch` (admin),
+- [x] **P5-T1** `ScheduleController@index`: week param (Monday start), `view`, `branch` (admin),
   scoping for staff/manager/admin. — `FR-SHIFT-1`
-- [ ] **P5-T2** Build a **time-resolution helper** (unit-test it):
+- [x] **P5-T2** Build a **time-resolution helper** (unit-test it):
   end ≤ start → next day; break shifts handled. — `BR-SHIFT-2`
-- [ ] **P5-T3** `store`: validation §10, force manager branch, break-inside-shift,
+- [x] **P5-T3** `store`: validation §10, force manager branch, break-inside-shift,
   department-belongs-branch, staff-belongs-branch. — `FR-SHIFT-4`, `BR-SHIFT-1/3/6/7`
-- [ ] **P5-T4** Create shift + one optional break; audit `shift.created`.
-- [ ] **P5-T5** `edit/update`: branch access; **delete all breaks then recreate one** (or improve
+- [x] **P5-T4** Create shift + one optional break; audit `shift.created`.
+- [x] **P5-T5** `edit/update`: branch access; **delete all breaks then recreate one** (or improve
   to diff — decide, see gap #22); audit `shift.updated`. — `FR-SHIFT-5`
-- [ ] **P5-T6** `destroy`: branch access; audit old values; hard delete. — `FR-SHIFT-6`
+- [x] **P5-T6** `destroy`: branch access; audit old values; hard delete. — `FR-SHIFT-6`
 - [ ] **P5-T7** `events` JSON with color mapping and `extendedProps`. — `FR-SHIFT-2`
-- [ ] **P5-T8** Week grid + month FullCalendar views; form with template prefill. — `FR-SHIFT-10`
-- [ ] **P5-T9** Branch access helper using `managesBranch()` on edit/update/destroy. — `FR-ROLE`
+- [x] **P5-T8** Week grid + month FullCalendar views; form with template prefill. — `FR-SHIFT-10`
+- [x] **P5-T9** Branch access helper using `managesBranch()` on edit/update/destroy. — `FR-ROLE`
 
 **Tests**
 - [ ] Cross-branch staff assignment rejected.

@@ -20,6 +20,7 @@ class Branch extends Model
         'closes_at',
         'is_24_hours',
         'is_active',
+        'schedule_view',
     ];
 
     protected function casts(): array

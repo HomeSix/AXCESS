@@ -1,0 +1,86 @@
+@php
+    $isMonth = $view === 'month';
+
+    $prevParams = $isMonth
+        ? ['month' => $rangeStart->copy()->subMonth()->format('Y-m')]
+        : ['week' => $rangeStart->copy()->subWeek()->toDateString()];
+
+    $nextParams = $isMonth
+        ? ['month' => $rangeStart->copy()->addMonth()->format('Y-m')]
+        : ['week' => $rangeStart->copy()->addWeek()->toDateString()];
+
+    $todayParams = $isMonth
+        ? ['month' => now()->format('Y-m')]
+        : ['week' => now()->startOfWeek()->toDateString()];
+
+    $weekLink = ['view' => 'week', 'week' => $rangeStart->toDateString()];
+    $monthLink = ['view' => 'month', 'month' => $rangeStart->format('Y-m')];
+
+    if ($actor->isAdmin()) {
+        $prevParams['branch'] = $branch->id;
+        $nextParams['branch'] = $branch->id;
+        $todayParams['branch'] = $branch->id;
+        $weekLink['branch'] = $branch->id;
+        $monthLink['branch'] = $branch->id;
+    }
+
+    $title = $isMonth
+        ? $rangeStart->format('F Y')
+        : $rangeStart->format('j M').' – '.$rangeStart->copy()->addDays(6)->format('j M Y');
+@endphp
+
+<div class="flex flex-col gap-3 border-b border-zinc-100 pb-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex items-center gap-2">
+        <x-button :href="route('schedule.index', $prevParams)" size="sm" variant="outline" aria-label="Previous">‹</x-button>
+        <x-button :href="route('schedule.index', $todayParams)" size="sm" variant="outline">Today</x-button>
+        <x-button :href="route('schedule.index', $nextParams)" size="sm" variant="outline" aria-label="Next">›</x-button>
+
+        <p class="ml-2 text-sm font-semibold text-zinc-900">{{ $title }}</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+        @if ($actor->isAdmin())
+            <form method="GET" action="{{ route('schedule.index') }}" class="flex items-center gap-2">
+                <input type="hidden" name="view" value="{{ $view }}">
+                @if ($isMonth)
+                    <input type="hidden" name="month" value="{{ $rangeStart->format('Y-m') }}">
+                @else
+                    <input type="hidden" name="week" value="{{ $rangeStart->toDateString() }}">
+                @endif
+
+                <x-select name="branch" class="w-40" onchange="this.form.submit()">
+                    @foreach ($branches as $option)
+                        <option value="{{ $option->id }}" @selected($option->id === $branch->id)>{{ $option->name }}</option>
+                    @endforeach
+                </x-select>
+            </form>
+        @else
+            <span class="rounded-md bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600">{{ $branch->name }}</span>
+        @endif
+
+        <div class="inline-flex rounded-md border border-zinc-300 bg-white p-0.5">
+            <a href="{{ route('schedule.index', $weekLink) }}"
+               @class([
+                   'rounded px-2.5 py-1 text-xs font-medium transition',
+                   'bg-primary text-primary-foreground' => ! $isMonth,
+                   'text-zinc-600 hover:bg-zinc-100' => $isMonth,
+               ])>Week</a>
+            <a href="{{ route('schedule.index', $monthLink) }}"
+               @class([
+                   'rounded px-2.5 py-1 text-xs font-medium transition',
+                   'bg-primary text-primary-foreground' => $isMonth,
+                   'text-zinc-600 hover:bg-zinc-100' => ! $isMonth,
+               ])>Month</a>
+        </div>
+
+        @if ($canEdit)
+            <x-button :href="route('schedule.create')" size="sm">Add shift</x-button>
+        @endif
+    </div>
+</div>
+
+@if (session('status'))
+    <div class="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
+        {{ session('status') }}
+    </div>
+@endif
