@@ -24,3 +24,7 @@
 @if (Route::has('settings.index') && auth()->user()?->isAdmin())
     <x-nav-item :href="route('settings.index')" :active="request()->routeIs('settings.*')" icon="settings">Settings</x-nav-item>
 @endif
+
+@if (Route::has('audit.index') && auth()->user()?->isAdmin())
+    <x-nav-item :href="route('audit.index')" :active="request()->routeIs('audit.*')" icon="list">Audit log</x-nav-item>
+@endif

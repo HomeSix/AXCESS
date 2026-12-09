@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +25,8 @@ class LoginController extends Controller
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            AuditLog::record('auth.login.failed', null, [], [], 'Failed login for '.$credentials['email']);
+
             throw ValidationException::withMessages([
                 'email' => 'Email or password is incorrect.',
             ]);
@@ -31,11 +34,19 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
+        AuditLog::record('auth.login', $request->user());
+
         return redirect()->intended(route('dashboard'));
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
+        if ($user !== null) {
+            AuditLog::record('auth.logout', $user);
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -57,6 +58,8 @@ class GoogleController extends Controller
 
         Auth::login($user, true);
         request()->session()->regenerate();
+
+        AuditLog::record('auth.google.login', $user, [], ['google_id' => $user->google_id]);
 
         return redirect()->intended(route('dashboard'));
     }

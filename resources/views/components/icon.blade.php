@@ -57,6 +57,10 @@
             <path d="M16 17l5-5-5-5M21 12H9"/>
         @break
 
+        @case('list')
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+        @break
+
         @default
             <circle cx="12" cy="12" r="9"/>
     @endswitch

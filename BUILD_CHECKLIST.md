@@ -28,7 +28,7 @@
 | 9 | Dashboard | ✅ |
 | 10 | Reports | ✅ |
 | 11 | Settings (single source of truth) | ✅ |
-| 12 | Audit log wiring | ⬜ |
+| 12 | Audit log wiring | ✅ |
 | 13 | Standby CRUD (optional) | ⬜ |
 | 14 | Replacements (optional) | ⬜ |
 | 15 | Hardening & release | ⬜ |
@@ -384,12 +384,12 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 **Goal:** every sensitive mutation is recorded consistently.
 
-- [ ] **P12-T1** `AuditLog::record(action, model?, old[], new[], reason?)` with user + IP.
+- [x] **P12-T1** `AuditLog::record(action, model?, old[], new[], reason?)` with user + IP.
   — `FR-AUDIT-1`
-- [ ] **P12-T2** Wire all actions listed in `FR-AUDIT-2` (branch, staff, shift, leave, settings,
+- [x] **P12-T2** Wire all actions listed in `FR-AUDIT-2` (branch, staff, shift, leave, settings,
   requirement).
-- [ ] **P12-T3** Ensure no secrets (password) are written; use explicit field arrays.
-- [ ] **P12-T4** (Optional) read-only audit viewer for admins with pagination/filter.
+- [x] **P12-T3** Ensure no secrets (password) are written; use explicit field arrays.
+- [x] **P12-T4** (Optional) read-only audit viewer for admins with pagination/filter.
 
 **Tests**
 - [ ] One test per action family asserting an `audit_logs` row with correct actor/action.
