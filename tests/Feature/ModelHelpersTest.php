@@ -82,6 +82,6 @@ class ModelHelpersTest extends TestCase
         $this->assertFalse($rule->exists);
         $this->assertSame(240, $rule->min_shift_minutes);
         $this->assertSame(720, $rule->max_shift_minutes);
-        $this->assertSame(2, $rule->normal_min_nurse);
+        $this->assertSame(2700, $rule->max_weekly_minutes);
     }
 }

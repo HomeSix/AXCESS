@@ -27,7 +27,7 @@
 | 8 | Leave workflow | ✅ |
 | 9 | Dashboard | ✅ |
 | 10 | Reports | ✅ |
-| 11 | Settings (single source of truth) | ⬜ |
+| 11 | Settings (single source of truth) | ✅ |
 | 12 | Audit log wiring | ⬜ |
 | 13 | Standby CRUD (optional) | ⬜ |
 | 14 | Replacements (optional) | ⬜ |
@@ -356,18 +356,18 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 > **Decide before coding (D1/D2 in "Decisions" below).**
 
-- [ ] **P11-T1** **D1:** Choose coverage config source. Recommended: keep
+- [x] **P11-T1** **D1:** Choose coverage config source. Recommended: keep
   `staffing_requirements` as the only coverage source; keep only shift-length/rest fields in
   `scheduling_rules`. Remove or clearly label unused fields. — gaps #2/#3
-- [ ] **P11-T2** Remove unused `normal_min_*` / `break_min_*` from `scheduling_rules` **or**
+- [x] **P11-T2** Remove unused `normal_min_*` / `break_min_*` from `scheduling_rules` **or**
   make coverage read them (not both). Pick one.
-- [ ] **P11-T3** `GET /settings`: global rule, branches + departments + requirements, positions,
+- [x] **P11-T3** `GET /settings`: global rule, branches + departments + requirements, positions,
   templates, per-branch rules.
-- [ ] **P11-T4** `PUT /settings`: validation §10; create global rule if missing; audit.
-- [ ] **P11-T5** `PUT /settings/requirements`: update rows; validate 0..20; audit per row.
-- [ ] **P11-T6** Ensure editing a requirement **changes coverage output** (test it).
-- [ ] **P11-T7** Ensure editing rule min/max **changes shift validation** (test it).
-- [ ] **P11-T8** Settings Blade: forms for rules + requirement numbers.
+- [x] **P11-T4** `PUT /settings`: validation §10; create global rule if missing; audit.
+- [x] **P11-T5** `PUT /settings/requirements`: update rows; validate 0..20; audit per row.
+- [x] **P11-T6** Ensure editing a requirement **changes coverage output** (test it).
+- [x] **P11-T7** Ensure editing rule min/max **changes shift validation** (test it).
+- [x] **P11-T8** Settings Blade: forms for rules + requirement numbers.
 
 **Tests**
 - [ ] Updating Doctor `normal_min` changes coverage result.

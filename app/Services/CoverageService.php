@@ -248,6 +248,60 @@ class CoverageService
             $errors[] = 'This staff member already has an overlapping shift.';
         }
 
+        $weekStart = $start->copy()->startOfWeek();
+        $weekEnd = $weekStart->copy()->addWeek();
+
+        $weeklyMinutes = (int) Shift::query()
+            ->where('user_id', $data['user_id'])
+            ->when($ignoreShiftId !== null, fn ($query) => $query->whereKeyNot($ignoreShiftId))
+            ->where('starts_at', '<', $weekEnd)
+            ->where('ends_at', '>', $weekStart)
+            ->get()
+            ->sum(fn (Shift $shift) => $shift->durationMinutes());
+
+        if ($weeklyMinutes + $minutes > $rules->max_weekly_minutes) {
+            $errors[] = sprintf(
+                'This shift would exceed the %s-hour weekly maximum.',
+                rtrim(rtrim(number_format($rules->max_weekly_minutes / 60, 1), '0'), '.'),
+            );
+        }
+
+        $previous = Shift::query()
+            ->where('user_id', $data['user_id'])
+            ->when($ignoreShiftId !== null, fn ($query) => $query->whereKeyNot($ignoreShiftId))
+            ->where('ends_at', '<=', $start)
+            ->orderByDesc('ends_at')
+            ->first();
+
+        if ($previous !== null) {
+            $gap = (int) round(($start->getTimestamp() - $previous->ends_at->getTimestamp()) / 60);
+
+            if ($gap < $rules->min_rest_minutes) {
+                $errors[] = sprintf(
+                    'At least %s hours of rest are required after the previous shift.',
+                    rtrim(rtrim(number_format($rules->min_rest_minutes / 60, 1), '0'), '.'),
+                );
+            }
+        }
+
+        $next = Shift::query()
+            ->where('user_id', $data['user_id'])
+            ->when($ignoreShiftId !== null, fn ($query) => $query->whereKeyNot($ignoreShiftId))
+            ->where('starts_at', '>=', $end)
+            ->orderBy('starts_at')
+            ->first();
+
+        if ($next !== null) {
+            $gap = (int) round(($next->starts_at->getTimestamp() - $end->getTimestamp()) / 60);
+
+            if ($gap < $rules->min_rest_minutes) {
+                $errors[] = sprintf(
+                    'At least %s hours of rest are required before the next shift.',
+                    rtrim(rtrim(number_format($rules->min_rest_minutes / 60, 1), '0'), '.'),
+                );
+            }
+        }
+
         return $errors;
     }
 
