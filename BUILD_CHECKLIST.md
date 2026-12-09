@@ -24,7 +24,7 @@
 | 5 | Shift scheduling | ⬜ |
 | 6 | Coverage engine (core) | ✅ |
 | 7 | Shift validation integration | ✅ |
-| 8 | Leave workflow | ⬜ |
+| 8 | Leave workflow | ✅ |
 | 9 | Dashboard | ⬜ |
 | 10 | Reports | ⬜ |
 | 11 | Settings (single source of truth) | ⬜ |
@@ -275,20 +275,20 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 **Goal:** staff request leave; managers/admins review it safely and correctly.
 
-- [ ] **P8-T1** `LeaveController@index`: paginate 15, status filter, scope staff/manager/admin,
+- [x] **P8-T1** `LeaveController@index`: paginate 15, status filter, scope staff/manager/admin,
   pending count. — `FR-LEAVE-1`
-- [ ] **P8-T2** `store`: validation §10, overlap check (pending/approved), pending status,
+- [x] **P8-T2** `store`: validation §10, overlap check (pending/approved), pending status,
   audit `leave.requested`. — `FR-LEAVE-2`, `BR-LEAVE-1/2/6`
-- [ ] **P8-T3** Implement a **real `authorizeReview()`** (this is the bug in the old code):
+- [x] **P8-T3** Implement a **real `authorizeReview()`** (this is the bug in the old code):
   - admin → any
   - manager → request's user is in manager's branch; **decide** whether self-review is allowed
     (Decision D3)
   - otherwise 403. — `BR-LEAVE-5`, gap #1
-- [ ] **P8-T4** `approve`: pending only; set status/reviewer/time/notes; count overlapping shifts
+- [x] **P8-T4** `approve`: pending only; set status/reviewer/time/notes; count overlapping shifts
   and append warning; audit. — `FR-LEAVE-3`, `BR-LEAVE-3/4`
-- [ ] **P8-T5** `reject`: pending only; audit. — `FR-LEAVE-4`
-- [ ] **P8-T6** `cancel`: staff own; manager branch; admin any; pending only; audit. — `FR-LEAVE-5`
-- [ ] **P8-T7** Leave index Blade: request form, table, approve/reject/cancel actions.
+- [x] **P8-T5** `reject`: pending only; audit. — `FR-LEAVE-4`
+- [x] **P8-T6** `cancel`: staff own; manager branch; admin any; pending only; audit. — `FR-LEAVE-5`
+- [x] **P8-T7** Leave index Blade: request form, table, approve/reject/cancel actions.
 
 **Tests** — all 6 `LeaveTest` cases (§15)
 - [ ] submit → pending saved
