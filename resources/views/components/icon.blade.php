@@ -1,0 +1,58 @@
+{{--
+    Icon paths (24x24, stroke). Keep this list small; add icons as pages need them.
+    Usage: <x-icon name="calendar" class="h-4 w-4" />
+--}}
+@props(['name', 'class' => 'h-5 w-5'])
+
+<svg {{ $attributes->merge(['class' => $class]) }} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch($name)
+        @case('home')
+            <path d="M3 10.5 12 3l9 7.5"/>
+            <path d="M5 9.5V21h14V9.5"/>
+        @break
+
+        @case('calendar')
+            <rect x="3" y="4.5" width="18" height="16" rx="2"/>
+            <path d="M8 3v3M16 3v3M3 9.5h18"/>
+        @break
+
+        @case('leave')
+            <path d="M8 3v4M16 3v4"/>
+            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <path d="M3 11h18M9 15h6"/>
+        @break
+
+        @case('users')
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11"/>
+        @break
+
+        @case('chart')
+            <path d="M3 3v18h18"/>
+            <path d="M7 15v3M12 9v9M17 5v13"/>
+        @break
+
+        @case('settings')
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/>
+        @break
+
+        @case('check')
+            <path d="M20 6 9 17l-5-5"/>
+        @break
+
+        @case('menu')
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+        @break
+
+        @case('clock')
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        @break
+
+        @default
+            <circle cx="12" cy="12" r="9"/>
+    @endswitch
+</svg>
