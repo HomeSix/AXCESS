@@ -26,7 +26,7 @@
 | 7 | Shift validation integration | ✅ |
 | 8 | Leave workflow | ✅ |
 | 9 | Dashboard | ✅ |
-| 10 | Reports | ⬜ |
+| 10 | Reports | ✅ |
 | 11 | Settings (single source of truth) | ⬜ |
 | 12 | Audit log wiring | ⬜ |
 | 13 | Standby CRUD (optional) | ⬜ |
@@ -331,13 +331,13 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 **Goal:** hours, coverage and leave summaries for a date range.
 
-- [ ] **P10-T1** Parse `branch/from/to` with defaults (this week, Monday–Sunday). — `FR-REP-1`
-- [ ] **P10-T2** Load shifts overlapping range with scope. — `FR-REP-2`
-- [ ] **P10-T3** Per-staff: count, scheduled minutes, worked minutes; sort desc. — `FR-REP-3`, `BR-REP-1`
-- [ ] **P10-T4** Approved leave totals by type, inclusive days. — `FR-REP-5`, `BR-REP-2`
-- [ ] **P10-T5** **Coverage for the selected range** (fix gap #17): decide whether to show per-day
+- [x] **P10-T1** Parse `branch/from/to` with defaults (this week, Monday–Sunday). — `FR-REP-1`
+- [x] **P10-T2** Load shifts overlapping range with scope. — `FR-REP-2`
+- [x] **P10-T3** Per-staff: count, scheduled minutes, worked minutes; sort desc. — `FR-REP-3`, `BR-REP-1`
+- [x] **P10-T4** Approved leave totals by type, inclusive days. — `FR-REP-5`, `BR-REP-2`
+- [x] **P10-T5** **Coverage for the selected range** (fix gap #17): decide whether to show per-day
   violations or "today" only; if range, aggregate daily `summary()` calls. — `FR-REP-4`
-- [ ] **P10-T6** Reports Blade: filter bar, totals, per-staff table, coverage gaps, leave table.
+- [x] **P10-T6** Reports Blade: filter bar, totals, per-staff table, coverage gaps, leave table.
 
 **Tests**
 - [ ] Worked minutes exclude breaks.
