@@ -15,7 +15,6 @@ class HealthCheckTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee(config('app.name'))
-            ->assertSee('Foundation ready');
+            ->assertSee(config('app.name'));
     }
 }

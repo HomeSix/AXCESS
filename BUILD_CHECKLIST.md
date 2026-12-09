@@ -17,7 +17,7 @@
 | Phase | Milestone | Status |
 |---|---|---|
 | 0 | Foundation & environment | ✅ |
-| 1 | Schema + models + seed foundation | ⬜ |
+| 1 | Schema + models + seed foundation | ✅ |
 | 2 | Auth, roles, scoping | ⬜ |
 | 3 | Organisation (branches, provisioning) | ⬜ |
 | 4 | Staff directory | ⬜ |
@@ -68,40 +68,40 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 **Goal:** the entire data model exists and can be seeded reproducibly.
 
 ### Migrations (in dependency order) — `BR-ORG-*`, §8
-- [ ] **P1-T1** `branches`
-- [ ] **P1-T2** `departments` (FK branch, unique `branch_id+name`)
-- [ ] **P1-T3** `positions` (unique `name`, `slug`)
-- [ ] **P1-T4** `users` (+ `password_reset_tokens`, `sessions`)
-- [ ] **P1-T5** `scheduling_rules` (unique `branch_id`; NULL = global)
-- [ ] **P1-T6** `shift_templates` (unique `branch_id+name`)
-- [ ] **P1-T7** `shifts` (indexes `branch_id+starts_at`, `user_id+starts_at`)
-- [ ] **P1-T8** `shift_breaks` (FK shift cascade)
-- [ ] **P1-T9** `leave_requests` (indexes `user_id+starts_on`, `status`)
-- [ ] **P1-T10** `standby_duties` (index `branch_id+duty_date`)
-- [ ] **P1-T11** `replacements` (dormant but create the table)
-- [ ] **P1-T12** `staffing_requirements` (unique `branch_id+department_id+position_id`)
-- [ ] **P1-T13** `audit_logs` (index `auditable_type+auditable_id`)
+- [x] **P1-T1** `branches`
+- [x] **P1-T2** `departments` (FK branch, unique `branch_id+name`)
+- [x] **P1-T3** `positions` (unique `name`, `slug`)
+- [x] **P1-T4** `users` (+ `password_reset_tokens`, `sessions`)
+- [x] **P1-T5** `scheduling_rules` (unique `branch_id`; NULL = global)
+- [x] **P1-T6** `shift_templates` (unique `branch_id+name`)
+- [x] **P1-T7** `shifts` (indexes `branch_id+starts_at`, `user_id+starts_at`)
+- [x] **P1-T8** `shift_breaks` (FK shift cascade)
+- [x] **P1-T9** `leave_requests` (indexes `user_id+starts_on`, `status`)
+- [x] **P1-T10** `standby_duties` (index `branch_id+duty_date`)
+- [x] **P1-T11** `replacements` (dormant but create the table)
+- [x] **P1-T12** `staffing_requirements` (unique `branch_id+department_id+position_id`)
+- [x] **P1-T13** `audit_logs` (index `auditable_type+auditable_id`)
 
 ### Models — §5, §8
-- [ ] **P1-T14** Every model: `$fillable`, `casts()` (dates/datetimes/booleans/integers), relations.
-- [ ] **P1-T15** `User` helpers: `isAdmin()`, `isManager()`, `canManage()`, `managesBranch()`,
+- [x] **P1-T14** Every model: `$fillable`, `casts()` (dates/datetimes/booleans/integers), relations.
+- [x] **P1-T15** `User` helpers: `isAdmin()`, `isManager()`, `canManage()`, `managesBranch()`,
   `initials()`, `scopeActive()`. — `FR-ROLE-1`
-- [ ] **P1-T16** `Shift` helpers: `scopeBetween()`, `durationMinutes()`, `breakMinutes()`,
+- [x] **P1-T16** `Shift` helpers: `scopeBetween()`, `durationMinutes()`, `breakMinutes()`,
   `workedMinutes()`, `isOvernight()`. — `BR-REP-1`
-- [ ] **P1-T17** `LeaveRequest`: `scopePending()`, `isPending()`, `days()`.
-- [ ] **P1-T18** `SchedulingRule::forBranch()` with **safe in-memory defaults** (fix gap #5).
-- [ ] **P1-T19** `ShiftBreak::durationMinutes()`.
+- [x] **P1-T17** `LeaveRequest`: `scopePending()`, `isPending()`, `days()`.
+- [x] **P1-T18** `SchedulingRule::forBranch()` with **safe in-memory defaults** (fix gap #5).
+- [x] **P1-T19** `ShiftBreak::durationMinutes()`.
 
 ### Seeders — §14
-- [ ] **P1-T20** `PositionSeeder` (Doctor/Nurse/Receptionist/Administrator).
-- [ ] **P1-T21** `BranchSeeder` (MAIN 08–22, NORTH 09–19; departments).
-- [ ] **P1-T22** `SchedulingRuleSeeder` (one global row; pick final weekly/rest values — see
+- [x] **P1-T20** `PositionSeeder` (Doctor/Nurse/Receptionist/Administrator).
+- [x] **P1-T21** `BranchSeeder` (MAIN 08–22, NORTH 09–19; departments).
+- [x] **P1-T22** `SchedulingRuleSeeder` (one global row; pick final weekly/rest values — see
   Decision D1).
-- [ ] **P1-T23** `StaffingRequirementSeeder` (Doctor 1/1, Nurse 2/1 per branch).
-- [ ] **P1-T24** `ShiftTemplateSeeder` (Morning/Evening/Night per branch).
-- [ ] **P1-T25** `UserSeeder` (20 demo users, password `password`).
-- [ ] **P1-T26** `DemoDataSeeder` (current-week shifts, overnight example, standby, leave).
-- [ ] **P1-T27** `DatabaseSeeder` calls everything in order; `DemoDataSeeder` is idempotent
+- [x] **P1-T23** `StaffingRequirementSeeder` (Doctor 1/1, Nurse 2/1 per branch).
+- [x] **P1-T24** `ShiftTemplateSeeder` (Morning/Evening/Night per branch).
+- [x] **P1-T25** `UserSeeder` (20 demo users, password `password`).
+- [x] **P1-T26** `DemoDataSeeder` (current-week shifts, overnight example, standby, leave).
+- [x] **P1-T27** `DatabaseSeeder` calls everything in order; `DemoDataSeeder` is idempotent
   (skip if shifts exist).
 
 **Exit criteria**
