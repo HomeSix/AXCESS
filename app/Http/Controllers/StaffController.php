@@ -183,6 +183,7 @@ class StaffController extends Controller
             $rules['role'] = ['required', Rule::in(['staff', 'manager', 'admin'])];
             $rules['branch_id'] = ['nullable', 'exists:branches,id'];
             $rules['status'] = ['required', Rule::in(['active', 'inactive'])];
+            $rules['leave_entitlement_days'] = ['nullable', 'integer', 'min:0', 'max:365'];
         }
 
         $data = $request->validate($rules);
@@ -267,6 +268,6 @@ class StaffController extends Controller
     private function auditedFields(): array
     {
         return ['name', 'email', 'role', 'branch_id', 'department_id', 'position_id',
-            'phone', 'employee_no', 'employment_type', 'status'];
+            'phone', 'employee_no', 'employment_type', 'status', 'leave_entitlement_days'];
     }
 }

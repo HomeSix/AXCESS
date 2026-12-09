@@ -10,10 +10,10 @@ class PositionSeeder extends Seeder
     public function run(): void
     {
         $positions = [
-            ['name' => 'Doctor', 'slug' => 'doctor', 'is_clinical' => true],
-            ['name' => 'Nurse', 'slug' => 'nurse', 'is_clinical' => true],
-            ['name' => 'Receptionist', 'slug' => 'receptionist', 'is_clinical' => false],
-            ['name' => 'Administrator', 'slug' => 'administrator', 'is_clinical' => false],
+            ['name' => 'Doctor', 'slug' => 'doctor', 'is_clinical' => true, 'leave_days' => 14],
+            ['name' => 'Nurse', 'slug' => 'nurse', 'is_clinical' => true, 'leave_days' => 14],
+            ['name' => 'Receptionist', 'slug' => 'receptionist', 'is_clinical' => false, 'leave_days' => 12],
+            ['name' => 'Administrator', 'slug' => 'administrator', 'is_clinical' => false, 'leave_days' => 14],
         ];
 
         foreach ($positions as $position) {

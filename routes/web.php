@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BranchController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\StaffController;
@@ -19,13 +20,7 @@ Route::post('/logout', [App\Http\Controllers\Auth\LoginController::class, 'logou
     ->middleware('auth')
     ->name('logout');
 
-Route::get('/', function () {
-    return view('home', [
-        'branches' => auth()->user()->isAdmin()
-            ? Branch::query()->withCount(['departments', 'users'])->orderBy('name')->get()
-            : collect(),
-    ]);
-})->middleware('auth')->name('dashboard');
+Route::get('/', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/leave', [LeaveController::class, 'index'])->name('leave.index');

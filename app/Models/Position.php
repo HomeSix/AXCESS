@@ -14,12 +14,14 @@ class Position extends Model
         'name',
         'slug',
         'is_clinical',
+        'leave_days',
     ];
 
     protected function casts(): array
     {
         return [
             'is_clinical' => 'boolean',
+            'leave_days' => 'integer',
         ];
     }
 

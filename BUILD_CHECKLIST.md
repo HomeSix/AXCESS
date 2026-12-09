@@ -25,7 +25,7 @@
 | 6 | Coverage engine (core) | ✅ |
 | 7 | Shift validation integration | ✅ |
 | 8 | Leave workflow | ✅ |
-| 9 | Dashboard | ⬜ |
+| 9 | Dashboard | ✅ |
 | 10 | Reports | ⬜ |
 | 11 | Settings (single source of truth) | ⬜ |
 | 12 | Audit log wiring | ⬜ |
@@ -310,12 +310,12 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 **Goal:** a role-aware home page with today's operational picture.
 
-- [ ] **P9-T1** Branch context: `user.branch_id ?? first branch`. — `FR-DASH-1`
-- [ ] **P9-T2** Today's shifts (overlap day), staff own only. — `FR-DASH-2`
-- [ ] **P9-T3** Pending leave (latest 5) with scope. — `FR-DASH-3`
-- [ ] **P9-T4** Stats: active staff, shifts today, pending leave, standby today. — `FR-DASH-4`
-- [ ] **P9-T5** Coverage summary for managers/admins only. — `FR-DASH-5`
-- [ ] **P9-T6** Dashboard Blade: stat cards, shift list, coverage panel, pending leave.
+- [x] **P9-T1** Branch context: `user.branch_id ?? first branch`. — `FR-DASH-1`
+- [x] **P9-T2** Today's shifts (overlap day), staff own only. — `FR-DASH-2`
+- [x] **P9-T3** Pending leave (latest 5) with scope. — `FR-DASH-3`
+- [x] **P9-T4** Stats: active staff, shifts today, pending leave, standby today. — `FR-DASH-4`
+- [x] **P9-T5** Coverage summary for managers/admins only. — `FR-DASH-5`
+- [x] **P9-T6** Dashboard Blade: stat cards, shift list, coverage panel, pending leave.
 
 **Tests**
 - [ ] Manager dashboard shows "Coverage status".

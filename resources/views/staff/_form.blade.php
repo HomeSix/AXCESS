@@ -72,6 +72,11 @@
                     <option value="{{ $value }}" @selected(old('status', $staff->status) === $value)>{{ $label }}</option>
                 @endforeach
             </x-select>
+
+            <x-input label="Annual leave (days)" name="leave_entitlement_days" type="number" min="0" max="365"
+                     :value="old('leave_entitlement_days', $staff->leave_entitlement_days)"
+                     hint="Leave blank to use the position default."
+                     :error="$errors->first('leave_entitlement_days')" />
         </div>
     @else
         <div class="rounded-md border border-zinc-200 bg-zinc-50 px-4 py-3">

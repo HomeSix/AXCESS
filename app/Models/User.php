@@ -27,6 +27,7 @@ class User extends Authenticatable
         'employee_no',
         'employment_type',
         'status',
+        'leave_entitlement_days',
     ];
 
     protected $hidden = [
@@ -39,6 +40,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'leave_entitlement_days' => 'integer',
         ];
     }
 
@@ -125,5 +127,31 @@ class User extends Authenticatable
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');
+    }
+
+    /**
+     * Annual leave allowance: personal override → position default → 14 days.
+     */
+    public function leaveAllowance(): int
+    {
+        if ($this->leave_entitlement_days !== null) {
+            return (int) $this->leave_entitlement_days;
+        }
+
+        return (int) ($this->position?->leave_days ?? 14);
+    }
+
+    /**
+     * Approved leave days used in the given calendar year.
+     */
+    public function leaveDaysUsed(?int $year = null): int
+    {
+        $year ??= (int) now()->year;
+
+        return (int) $this->leaveRequests()
+            ->where('status', 'approved')
+            ->whereYear('starts_on', $year)
+            ->get()
+            ->sum(fn (LeaveRequest $leave) => $leave->days());
     }
 }
