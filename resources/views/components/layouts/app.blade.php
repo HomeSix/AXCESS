@@ -42,15 +42,24 @@
         </nav>
 
         <div class="border-t border-zinc-200 p-3">
-            <div class="flex items-center gap-3 rounded-lg px-2 py-2">
-                <div class="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-600">
-                    ?
+            @auth
+                <div class="flex items-center gap-3 rounded-lg px-2 py-2">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-600">
+                        {{ auth()->user()->initials() }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-medium text-zinc-900">{{ auth()->user()->name }}</p>
+                        <p class="truncate text-xs capitalize text-zinc-500">{{ auth()->user()->role }}</p>
+                    </div>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" title="Sign out" aria-label="Sign out"
+                                class="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-900">
+                            <x-icon name="logout" class="h-[18px] w-[18px]" />
+                        </button>
+                    </form>
                 </div>
-                <div class="min-w-0">
-                    <p class="truncate text-sm font-medium text-zinc-900">Guest</p>
-                    <p class="truncate text-xs text-zinc-500">Not signed in</p>
-                </div>
-            </div>
+            @endauth
         </div>
     </aside>
 

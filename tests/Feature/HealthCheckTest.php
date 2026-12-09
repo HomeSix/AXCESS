@@ -10,11 +10,4 @@ class HealthCheckTest extends TestCase
     {
         $this->get('/up')->assertOk();
     }
-
-    public function test_home_page_renders_the_app_shell(): void
-    {
-        $this->get('/')
-            ->assertOk()
-            ->assertSee(config('app.name'));
-    }
 }

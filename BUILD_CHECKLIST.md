@@ -18,7 +18,7 @@
 |---|---|---|
 | 0 | Foundation & environment | ✅ |
 | 1 | Schema + models + seed foundation | ✅ |
-| 2 | Auth, roles, scoping | ⬜ |
+| 2 | Auth, roles, scoping | ✅ |
 | 3 | Organisation (branches, provisioning) | ⬜ |
 | 4 | Staff directory | ⬜ |
 | 5 | Shift scheduling | ⬜ |
@@ -117,12 +117,12 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 **Goal:** login/logout works; roles gate routes; scoping helpers behave.
 
-- [ ] **P2-T1** `LoginController@show/login/logout` exactly per `FR-AUTH-1..4`.
-- [ ] **P2-T2** `EnsureRole` middleware + alias `role` in `bootstrap/app.php`. — `FR-ROLE-1`
-- [ ] **P2-T3** Guest/auth redirect behavior (`redirectGuestsTo`, `redirectUsersTo`). — `FR-AUTH-4/5`
-- [ ] **P2-T4** Routes: `/login` (guest, `throttle:5,1`), `/logout` (auth), `/` (auth).
-- [ ] **P2-T5** Login page shows "Welcome back"; validation message text exactly per spec.
-- [ ] **P2-T6** Scaffold nav shell with role-aware links (placeholders OK).
+- [x] **P2-T1** `LoginController@show/login/logout` exactly per `FR-AUTH-1..4`.
+- [x] **P2-T2** `EnsureRole` middleware + alias `role` in `bootstrap/app.php`. — `FR-ROLE-1`
+- [x] **P2-T3** Guest/auth redirect behavior (`redirectGuestsTo`, `redirectUsersTo`). — `FR-AUTH-4/5`
+- [x] **P2-T4** Routes: `/login` (guest, `throttle:5,1`), `/logout` (auth), `/` (auth).
+- [x] **P2-T5** Login page shows "Welcome back"; validation message text exactly per spec.
+- [x] **P2-T6** Scaffold nav shell with role-aware links (placeholders OK).
 
 **Tests to write** — `AuthTest` cases 1–4 (`FR-AUTH`, §15)
 - [ ] guest redirected to `/login`

@@ -1,10 +1,26 @@
 {{--
-    Default navigation shown in the app shell.
-    Phase 2 will make these links role-aware; until then they are placeholders.
+    Navigation shown in the app shell.
+    Items appear automatically once their named routes exist, so nothing links to a 404.
+    Role-restricted items are wrapped in a role check.
 --}}
-<x-nav-item :href="url('/')" :active="request()->is('/')" icon="home">Dashboard</x-nav-item>
-<x-nav-item :href="url('/schedule')" :active="request()->is('schedule*')" icon="calendar">Schedule</x-nav-item>
-<x-nav-item :href="url('/leave')" :active="request()->is('leave*')" icon="leave">Leave</x-nav-item>
-<x-nav-item :href="url('/staff')" :active="request()->is('staff*')" icon="users">Staff</x-nav-item>
-<x-nav-item :href="url('/reports')" :active="request()->is('reports*')" icon="chart">Reports</x-nav-item>
-<x-nav-item :href="url('/settings')" :active="request()->is('settings*')" icon="settings">Settings</x-nav-item>
+<x-nav-item :href="route('dashboard')" :active="request()->routeIs('dashboard')" icon="home">Dashboard</x-nav-item>
+
+@if (Route::has('schedule.index'))
+    <x-nav-item :href="route('schedule.index')" :active="request()->routeIs('schedule.*')" icon="calendar">Schedule</x-nav-item>
+@endif
+
+@if (Route::has('leave.index'))
+    <x-nav-item :href="route('leave.index')" :active="request()->routeIs('leave.*')" icon="leave">Leave</x-nav-item>
+@endif
+
+@if (Route::has('staff.index') && auth()->user()?->canManage())
+    <x-nav-item :href="route('staff.index')" :active="request()->routeIs('staff.*')" icon="users">Staff</x-nav-item>
+@endif
+
+@if (Route::has('reports.index'))
+    <x-nav-item :href="route('reports.index')" :active="request()->routeIs('reports.*')" icon="chart">Reports</x-nav-item>
+@endif
+
+@if (Route::has('settings.index') && auth()->user()?->isAdmin())
+    <x-nav-item :href="route('settings.index')" :active="request()->routeIs('settings.*')" icon="settings">Settings</x-nav-item>
+@endif
