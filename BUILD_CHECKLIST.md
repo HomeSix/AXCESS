@@ -19,7 +19,7 @@
 | 0 | Foundation & environment | ✅ |
 | 1 | Schema + models + seed foundation | ✅ |
 | 2 | Auth, roles, scoping | ✅ |
-| 3 | Organisation (branches, provisioning) | ⬜ |
+| 3 | Organisation (branches, provisioning) | ✅ |
 | 4 | Staff directory | ⬜ |
 | 5 | Shift scheduling | ⬜ |
 | 6 | Coverage engine (core) | ⬜ |
@@ -140,17 +140,17 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 **Goal:** admins can create/edit branches; new branches are usable immediately.
 
-- [ ] **P3-T1** `BranchController@create` with defaults (`FR-ORG-2`).
-- [ ] **P3-T2** `BranchController@store` in a DB transaction + call `BranchProvisioner`
+- [x] **P3-T1** `BranchController@create` with defaults (`FR-ORG-2`).
+- [x] **P3-T2** `BranchController@store` in a DB transaction + call `BranchProvisioner`
   (`FR-ORG-3`, `BR-ORG-1`).
-- [ ] **P3-T3** `BranchController@edit/update`; uppercase/trim `code` before validation
+- [x] **P3-T3** `BranchController@edit/update`; uppercase/trim `code` before validation
   (`FR-ORG-4`, `BR-ORG-2`).
-- [ ] **P3-T4** Validation exactly as §10 (timezone, `H:i`, regex, unique ignore self).
-- [ ] **P3-T5** `BranchProvisioner`: General Medicine dept, Doctor/Nurse requirements,
+- [x] **P3-T4** Validation exactly as §10 (timezone, `H:i`, regex, unique ignore self).
+- [x] **P3-T5** `BranchProvisioner`: General Medicine dept, Doctor/Nurse requirements,
   Morning/Evening/Night templates — all `firstOrCreate`. — `FR-ORG-8`
-- [ ] **P3-T6** Audit `branch.created` / `branch.updated` (stub `AuditLog::record` if Phase 12
+- [x] **P3-T6** Audit `branch.created` / `branch.updated` (stub `AuditLog::record` if Phase 12
   not done; wire fully later). — `FR-AUDIT-2`
-- [ ] **P3-T7** Branch create/edit Blade forms + admin-only routes.
+- [x] **P3-T7** Branch create/edit Blade forms + admin-only routes.
 
 **Tests**
 - [ ] Creating a branch provisions 1 dept + 2 requirements + 3 templates.
