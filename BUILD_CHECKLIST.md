@@ -22,7 +22,7 @@
 | 3 | Organisation (branches, provisioning) | ✅ |
 | 4 | Staff directory | ✅ |
 | 5 | Shift scheduling | ⬜ |
-| 6 | Coverage engine (core) | ⬜ |
+| 6 | Coverage engine (core) | ✅ |
 | 7 | Shift validation integration | ⬜ |
 | 8 | Leave workflow | ⬜ |
 | 9 | Dashboard | ⬜ |
@@ -227,14 +227,14 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 **Goal:** the coverage algorithm is correct and independently tested.
 
-- [ ] **P6-T1** `CoverageService::SLOT_MINUTES = 30`. — `BR-COV-2`
-- [ ] **P6-T2** `rules(?branchId)` → branch → global → safe defaults. — `FR-COV-1`
-- [ ] **P6-T3** `requirements(branchId, departmentId?)` with department override. — `FR-COV-2`
-- [ ] **P6-T4** `forDate()`: opening-hours window (24h + overnight close), shift/break
+- [x] **P6-T1** `CoverageService::SLOT_MINUTES = 30`. — `BR-COV-2`
+- [x] **P6-T2** `rules(?branchId)` → branch → global → safe defaults. — `FR-COV-1`
+- [x] **P6-T3** `requirements(branchId, departmentId?)` with department override. — `FR-COV-2`
+- [x] **P6-T4** `forDate()`: opening-hours window (24h + overnight close), shift/break
   half-open counting, normal vs break floor, messages. — `FR-COV-3`, `BR-COV-1..8`
-- [ ] **P6-T5** `summary()` → `{slots, violations, ok}`. — `FR-COV-4`
-- [ ] **P6-T6** `validateShift()` → start/end, min/max, overlap (ignore self). — `FR-COV-5`
-- [ ] **P6-T7** Write the **4 coverage tests first** (§15), then implement until green:
+- [x] **P6-T5** `summary()` → `{slots, violations, ok}`. — `FR-COV-4`
+- [x] **P6-T6** `validateShift()` → start/end, min/max, overlap (ignore self). — `FR-COV-5`
+- [x] **P6-T7** Write the **4 coverage tests first** (§15), then implement until green:
   - full coverage OK
   - lone nurse break causes break-floor violation 12:00–13:00
   - overlapping shift rejected
