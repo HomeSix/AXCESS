@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Branch;
 use App\Models\Department;
+use App\Models\LeaveRequest;
 use App\Models\Shift;
 use App\Models\User;
+use App\Services\CoverageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -338,6 +340,13 @@ class ScheduleController extends Controller
             ];
         }
 
+        $this->guardShift([
+            'user_id' => $data['user_id'],
+            'branch_id' => $branchId,
+            'starts_at' => $start,
+            'ends_at' => $end,
+        ], $shift?->id);
+
         return [
             'user_id' => (int) $data['user_id'],
             'branch_id' => $branchId,
@@ -347,6 +356,36 @@ class ScheduleController extends Controller
             'notes' => $data['notes'] ?? null,
             'break' => $break,
         ];
+    }
+
+    /**
+     * Length, overlap and approved-leave checks. Runs after structure checks pass.
+     *
+     * @param  array{user_id: int|string, branch_id: int|string, starts_at: \DateTimeInterface|string, ends_at: \DateTimeInterface|string}  $data
+     */
+    private function guardShift(array $data, ?int $ignoreShiftId = null): void
+    {
+        $errors = app(CoverageService::class)->validateShift($data, $ignoreShiftId);
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages(['shift' => $errors]);
+        }
+
+        $start = Carbon::parse($data['starts_at']);
+        $end = Carbon::parse($data['ends_at']);
+
+        $onLeave = LeaveRequest::query()
+            ->where('user_id', $data['user_id'])
+            ->where('status', 'approved')
+            ->where('starts_on', '<=', $end->toDateString())
+            ->where('ends_on', '>=', $start->toDateString())
+            ->exists();
+
+        if ($onLeave) {
+            throw ValidationException::withMessages([
+                'shift' => 'This staff member is on approved leave on that date.',
+            ]);
+        }
     }
 
     private function authorizeShift(User $actor, Shift $shift): void

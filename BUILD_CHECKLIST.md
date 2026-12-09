@@ -23,7 +23,7 @@
 | 4 | Staff directory | ✅ |
 | 5 | Shift scheduling | ⬜ |
 | 6 | Coverage engine (core) | ✅ |
-| 7 | Shift validation integration | ⬜ |
+| 7 | Shift validation integration | ✅ |
 | 8 | Leave workflow | ⬜ |
 | 9 | Dashboard | ⬜ |
 | 10 | Reports | ⬜ |
@@ -255,10 +255,10 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 **Goal:** invalid shifts cannot be saved; errors are shown in the form.
 
-- [ ] **P7-T1** Call `CoverageService::validateShift()` in `store` and `update` (pass `$shift->id`
+- [x] **P7-T1** Call `CoverageService::validateShift()` in `store` and `update` (pass `$shift->id`
   on update). — `FR-SHIFT-4/5`, `BR-SHIFT-4/5`
-- [ ] **P7-T2** Throw `ValidationException` with `shift` key; render errors in the form.
-- [ ] **P7-T3** Ensure validation order: times → break → department → staff branch → coverage.
+- [x] **P7-T2** Throw `ValidationException` with `shift` key; render errors in the form.
+- [x] **P7-T3** Ensure validation order: times → break → department → staff branch → coverage.
 
 **Tests**
 - [ ] Shift shorter than `min_shift_minutes` rejected.
