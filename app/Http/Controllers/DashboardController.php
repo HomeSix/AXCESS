@@ -103,7 +103,27 @@ class DashboardController extends Controller
             'coverageDate' => $coverageDate,
             'upcomingShift' => $upcomingShift,
             'leaveBalance' => $leaveBalance,
+            'openMin' => $this->minuteOfDay($branch, true),
+            'closeMin' => $this->minuteOfDay($branch, false),
         ]);
+    }
+
+    private function minuteOfDay(Branch $branch, bool $open): int
+    {
+        if ($branch->is_24_hours) {
+            return $open ? 0 : 1440;
+        }
+
+        $time = substr((string) ($open ? $branch->opens_at : $branch->closes_at), 0, 5);
+        [$hours, $minutes] = array_pad(array_map('intval', explode(':', $time)), 2, 0);
+
+        $value = $hours * 60 + $minutes;
+
+        if (! $open && $value <= $this->minuteOfDay($branch, true)) {
+            $value += 1440;
+        }
+
+        return $value;
     }
 
     private function resolveBranch(Request $request, User $actor): Branch

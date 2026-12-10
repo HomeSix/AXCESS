@@ -6,7 +6,7 @@
             @if ($view === 'month')
                 @include('schedule._month')
             @else
-                @include('schedule._week')
+                @include('schedule._roster')
             @endif
         </div>
 

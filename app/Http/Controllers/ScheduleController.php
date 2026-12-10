@@ -57,6 +57,28 @@ class ScheduleController extends Controller
 
         $shiftsByDay = $shifts->groupBy(fn (Shift $shift) => $shift->starts_at->toDateString());
 
+        $days = [];
+        $staffList = collect();
+        $roster = collect();
+
+        if ($view === 'week') {
+            for ($day = $gridStart->copy(); $day->lessThanOrEqualTo($gridEnd); $day->addDay()) {
+                $days[] = $day->copy();
+            }
+
+            $staffList = User::query()
+                ->where('branch_id', $branch->id)
+                ->active()
+                ->when($actor->role === 'staff', fn ($query) => $query->whereKey($actor->id))
+                ->with('position')
+                ->orderBy('name')
+                ->get();
+
+            $roster = $shifts->groupBy(
+                fn (Shift $shift) => $shift->user_id.'|'.$shift->starts_at->toDateString()
+            );
+        }
+
         $standby = StandbyDuty::query()
             ->with(['user.position', 'department'])
             ->where('branch_id', $branch->id)
@@ -76,6 +98,9 @@ class ScheduleController extends Controller
             'gridEnd' => $gridEnd,
             'shifts' => $shifts,
             'shiftsByDay' => $shiftsByDay,
+            'days' => $days,
+            'staffList' => $staffList,
+            'roster' => $roster,
             'standby' => $standby,
             'canEdit' => $actor->canManage() && $actor->managesBranch($branch->id),
         ]);
@@ -89,6 +114,7 @@ class ScheduleController extends Controller
         $shift = new Shift([
             'starts_at' => now()->setTime(8, 0),
             'ends_at' => now()->setTime(18, 0),
+            'user_id' => $request->integer('user_id') ?: null,
         ]);
 
         return view('schedule.create', $this->formData(
