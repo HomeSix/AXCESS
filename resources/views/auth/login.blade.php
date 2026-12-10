@@ -1,41 +1,63 @@
 <x-layouts.guest title="Sign in">
     <div x-data="{ fill(email) { $refs.email.value = email; $refs.password.value = 'password'; } }">
 
-        <div>
-            <h1 class="font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] text-fg">Welcome back</h1>
-            <p class="mt-2 text-sm leading-relaxed text-muted">Use your AXCESS account to continue.</p>
+        <div class="flex items-baseline justify-between">
+            <h2 class="font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-fg">Welcome back</h2>
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">01 — Access</span>
         </div>
 
-        <form method="POST" action="{{ route('login') }}" class="mt-7 space-y-5">
+        <form method="POST" action="{{ route('login') }}" class="mt-6">
             @csrf
 
-            <x-input x-ref="email" label="Email" name="email" type="email"
-                     :value="old('email')" required autofocus autocomplete="username"
-                     placeholder="you@clinic.test"
-                     :error="$errors->first('email')" />
+            <div class="border-t border-border">
+                {{-- Email --}}
+                <div class="grid grid-cols-[4.5rem_1fr] items-baseline gap-x-4 border-b border-border/60 py-4">
+                    <label for="email" class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">Email</label>
+                    <div class="min-w-0">
+                        <input x-ref="email" id="email" name="email" type="email"
+                               value="{{ old('email') }}" required autofocus autocomplete="username"
+                               placeholder="you@clinic.test"
+                               class="w-full border-0 bg-transparent p-0 font-display text-[19px] text-fg placeholder:font-sans placeholder:text-[15px] placeholder:text-muted/50 focus:outline-none focus:ring-0">
+                        @error('email')
+                            <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
 
-            <x-input x-ref="password" label="Password" name="password" type="password"
-                     required autocomplete="current-password" placeholder="••••••••"
-                     :error="$errors->first('password')" />
+                {{-- Password --}}
+                <div class="grid grid-cols-[4.5rem_1fr] items-baseline gap-x-4 border-b border-border/60 py-4">
+                    <label for="password" class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">Password</label>
+                    <div class="min-w-0">
+                        <input x-ref="password" id="password" name="password" type="password"
+                               required autocomplete="current-password" placeholder="••••••••"
+                               class="w-full border-0 bg-transparent p-0 font-display text-[19px] text-fg placeholder:font-sans placeholder:text-[15px] placeholder:text-muted/50 focus:outline-none focus:ring-0">
+                        @error('password')
+                            <p class="mt-1 text-[13px] text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
 
-            <label class="flex items-center gap-2 text-sm text-fg-soft">
-                <input type="checkbox" name="remember" value="1" @checked(old('remember'))
-                       class="h-4 w-4 rounded-sm border-border text-primary focus:ring-primary/30">
-                Remember me
-            </label>
+                {{-- Remember --}}
+                <div class="grid grid-cols-[4.5rem_1fr] items-baseline gap-x-4 py-3">
+                    <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Session</span>
+                    <label class="flex items-center gap-2 text-[13px] text-fg-soft">
+                        <input type="checkbox" name="remember" value="1" @checked(old('remember'))
+                               class="h-4 w-4 rounded-sm border-border bg-card text-primary focus:ring-primary/30">
+                        Keep me signed in
+                    </label>
+                </div>
+            </div>
 
-            <x-button type="submit" size="lg" class="w-full">Sign in</x-button>
+            <button type="submit"
+                    class="mt-5 flex h-12 w-full items-center justify-between border border-fg bg-fg px-5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-bg transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground">
+                <span>Sign in</span>
+                <span aria-hidden="true">→</span>
+            </button>
         </form>
 
         @if (filled(config('services.google.client_id')) && filled(config('services.google.client_secret')))
-            <div class="my-6 flex items-center gap-3">
-                <span class="h-px flex-1 bg-border"></span>
-                <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">or</span>
-                <span class="h-px flex-1 bg-border"></span>
-            </div>
-
             <a href="{{ route('auth.google.redirect') }}"
-               class="flex h-11 w-full items-center justify-center gap-2 border border-border bg-card font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-fg-soft transition hover:border-fg hover:text-fg">
+               class="mt-3 flex h-11 w-full items-center justify-center gap-2 border border-border bg-card font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-fg-soft transition hover:border-fg hover:text-fg">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"/>
                     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/>
@@ -46,24 +68,25 @@
             </a>
         @endif
 
-        <div class="mt-8 border-t border-border pt-4">
-            <p class="font-mono text-[9px] font-medium uppercase tracking-[0.22em] text-muted">Demo accounts</p>
+        <div class="mt-10">
+            <div class="flex items-baseline justify-between border-b border-border pb-2">
+                <p class="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-muted">Demo accounts</p>
+                <p class="font-mono text-[10px] text-muted">password</p>
+            </div>
 
-            <div class="mt-2 divide-y divide-border/60">
+            <div class="divide-y divide-border/60">
                 @foreach ([
                     ['Admin', 'admin@axcess.test'],
                     ['Manager', 'manager@axcess.test'],
                     ['Staff', 'doctor1@axcess.test'],
                 ] as [$label, $email])
                     <button type="button" @click="fill('{{ $email }}')"
-                            class="flex w-full items-baseline justify-between py-1.5 text-left transition hover:text-primary">
-                        <span class="text-[13px] font-medium text-fg-soft">{{ $label }}</span>
-                        <span class="font-mono text-[10px] text-muted">{{ $email }}</span>
+                            class="grid w-full grid-cols-[4.5rem_1fr] items-baseline gap-x-4 py-2 text-left transition-colors hover:bg-subtle/60">
+                        <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{{ $label }}</span>
+                        <span class="font-mono text-[11px] text-fg-soft">{{ $email }}</span>
                     </button>
                 @endforeach
             </div>
-
-            <p class="mt-2 font-mono text-[10px] text-muted">Password: <span class="text-fg-soft">password</span></p>
         </div>
 
     </div>
