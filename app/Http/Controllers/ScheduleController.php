@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\Department;
 use App\Models\LeaveRequest;
 use App\Models\Shift;
+use App\Models\StandbyDuty;
 use App\Models\User;
 use App\Services\CoverageService;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +57,14 @@ class ScheduleController extends Controller
 
         $shiftsByDay = $shifts->groupBy(fn (Shift $shift) => $shift->starts_at->toDateString());
 
+        $standby = StandbyDuty::query()
+            ->with(['user.position', 'department'])
+            ->where('branch_id', $branch->id)
+            ->whereDate('duty_date', '>=', $gridStart->toDateString())
+            ->whereDate('duty_date', '<=', $gridEnd->toDateString())
+            ->orderBy('duty_date')
+            ->get();
+
         return view('schedule.index', [
             'actor' => $actor,
             'branch' => $branch,
@@ -67,6 +76,7 @@ class ScheduleController extends Controller
             'gridEnd' => $gridEnd,
             'shifts' => $shifts,
             'shiftsByDay' => $shiftsByDay,
+            'standby' => $standby,
             'canEdit' => $actor->canManage() && $actor->managesBranch($branch->id),
         ]);
     }

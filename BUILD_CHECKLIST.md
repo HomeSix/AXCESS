@@ -29,7 +29,7 @@
 | 10 | Reports | ✅ |
 | 11 | Settings (single source of truth) | ✅ |
 | 12 | Audit log wiring | ✅ |
-| 13 | Standby CRUD (optional) | ⬜ |
+| 13 | Standby CRUD (optional) | ✅ |
 | 14 | Replacements (optional) | ⬜ |
 | 15 | Hardening & release | ⬜ |
 
@@ -402,12 +402,12 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 ## Phase 13 — Standby duties (optional)
 
-- [ ] **P13-T1** Decide if standby is in course scope (Decision D4).
-- [ ] **P13-T2** CRUD controller + routes (`role:admin,manager`), branch scoping.
-- [ ] **P13-T3** Validation: user belongs to branch; `duty_date` required; times optional and
+- [x] **P13-T1** Decide if standby is in course scope (Decision D4).
+- [x] **P13-T2** CRUD controller + routes (`role:admin,manager`), branch scoping.
+- [x] **P13-T3** Validation: user belongs to branch; `duty_date` required; times optional and
   ordered.
-- [ ] **P13-T4** Show on schedule + dashboard count (already read-only paths).
-- [ ] **P13-T5** Audit `standby.created/updated/deleted`.
+- [x] **P13-T4** Show on schedule + dashboard count (already read-only paths).
+- [x] **P13-T5** Audit `standby.created/updated/deleted`.
 
 **Exit criteria**
 - Standby can be managed end-to-end, or is explicitly declared out of scope.

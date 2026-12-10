@@ -13,6 +13,10 @@
     <x-nav-item :href="route('leave.index')" :active="request()->routeIs('leave.*')" icon="leave">Leave</x-nav-item>
 @endif
 
+@if (Route::has('standby.index') && auth()->user()?->canManage())
+    <x-nav-item :href="route('standby.index')" :active="request()->routeIs('standby.*')" icon="clock">Standby</x-nav-item>
+@endif
+
 @if (Route::has('staff.index') && auth()->user()?->canManage())
     <x-nav-item :href="route('staff.index')" :active="request()->routeIs('staff.*')" icon="users">Staff</x-nav-item>
 @endif

@@ -8,6 +8,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\StandbyController;
 use App\Models\Branch;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,15 @@ Route::middleware(['auth', 'role:admin,manager'])->group(function () {
     Route::get('/schedule/{shift}/edit', [ScheduleController::class, 'edit'])->name('schedule.edit');
     Route::put('/schedule/{shift}', [ScheduleController::class, 'update'])->name('schedule.update');
     Route::delete('/schedule/{shift}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
+});
+
+Route::middleware(['auth', 'role:admin,manager'])->group(function () {
+    Route::get('/standby', [StandbyController::class, 'index'])->name('standby.index');
+    Route::get('/standby/create', [StandbyController::class, 'create'])->name('standby.create');
+    Route::post('/standby', [StandbyController::class, 'store'])->name('standby.store');
+    Route::get('/standby/{standby}/edit', [StandbyController::class, 'edit'])->name('standby.edit');
+    Route::put('/standby/{standby}', [StandbyController::class, 'update'])->name('standby.update');
+    Route::delete('/standby/{standby}', [StandbyController::class, 'destroy'])->name('standby.destroy');
 });
 
 Route::middleware(['auth', 'role:admin,manager'])->group(function () {
