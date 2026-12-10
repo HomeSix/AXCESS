@@ -6,38 +6,45 @@
     $hasBreak = $shift->breaks->isNotEmpty();
     $isCancelled = $shift->status === 'cancelled';
     $replacement = $shift->replacements->first();
+
+    $tone = match ($user?->position?->slug) {
+        'doctor' => 'border-l-accent',
+        'nurse' => 'border-l-primary',
+        default => 'border-l-border',
+    };
 @endphp
 
 <div @class([
-    'group rounded-md border p-2 text-xs shadow-sm transition',
-    'border-zinc-200 bg-white hover:border-zinc-300' => ! $isCancelled,
-    'border-dashed border-zinc-300 bg-zinc-50 opacity-70' => $isCancelled,
+    'group rounded-md border border-l-[3px] p-2.5 text-xs shadow-sm transition',
+    $tone,
+    'border-border bg-card hover:shadow-lift' => ! $isCancelled,
+    'border-dashed border-border bg-subtle/60 opacity-70' => $isCancelled,
 ])>
     <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
             <p @class([
                 'font-semibold',
-                'text-zinc-900' => ! $isCancelled,
-                'text-zinc-500 line-through' => $isCancelled,
+                'text-fg' => ! $isCancelled,
+                'text-muted line-through' => $isCancelled,
             ])>
-                {{ $start }}–{{ $end }}@if ($shift->isOvernight())<span class="ml-0.5 font-normal text-amber-600">+1</span>@endif
+                {{ $start }}–{{ $end }}@if ($shift->isOvernight())<span class="ml-0.5 font-medium text-amber-600 dark:text-amber-300">+1</span>@endif
             </p>
-            <p class="truncate {{ $isCancelled ? 'text-zinc-500 line-through' : 'text-zinc-700' }}">
+            <p class="truncate {{ $isCancelled ? 'text-muted line-through' : 'text-fg-soft' }}">
                 {{ $user?->name ?? 'Unassigned' }}
             </p>
-            <p class="truncate text-[11px] text-zinc-500">
+            <p class="truncate text-[11px] text-muted">
                 {{ $user?->position?->name ?? 'No position' }}
                 @if ($shift->department) · {{ $shift->department->name }} @endif
             </p>
 
             @if ($isCancelled)
-                <p class="mt-0.5 text-[11px] font-medium text-amber-700">
-                    Reassigned{{ $replacement?->replacementUser?->name ? ' to '.$replacement->replacementUser->name : '' }}
+                <p class="mt-1 inline-flex rounded-full bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                    Reassigned{{ $replacement?->replacementUser?->name ? ' → '.$replacement->replacementUser->name : '' }}
                 </p>
             @endif
 
             @if ($hasBreak)
-                <p class="mt-0.5 text-[11px] text-zinc-400">
+                <p class="mt-1 text-[11px] text-muted">
                     Break {{ $shift->breaks->first()->starts_at->format('H:i') }}–{{ $shift->breaks->first()->ends_at->format('H:i') }}
                 </p>
             @endif
@@ -45,13 +52,13 @@
 
         @if ($canEdit && ! $isCancelled)
             <div class="flex shrink-0 flex-col items-end gap-1 opacity-0 transition group-hover:opacity-100">
-                <a href="{{ route('schedule.edit', $shift) }}" class="text-[11px] font-medium text-primary hover:underline">Edit</a>
-                <a href="{{ route('schedule.reassign', $shift) }}" class="text-[11px] font-medium text-amber-700 hover:underline">Reassign</a>
+                <a href="{{ route('schedule.edit', $shift) }}" class="text-[11px] font-semibold text-primary hover:underline">Edit</a>
+                <a href="{{ route('schedule.reassign', $shift) }}" class="text-[11px] font-semibold text-accent hover:underline">Reassign</a>
                 <form method="POST" action="{{ route('schedule.destroy', $shift) }}"
                       onsubmit="return confirm('Delete this shift?');">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="text-[11px] font-medium text-red-600 hover:underline">Delete</button>
+                    <button type="submit" class="text-[11px] font-semibold text-danger hover:underline">Delete</button>
                 </form>
             </div>
         @endif

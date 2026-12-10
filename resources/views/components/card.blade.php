@@ -1,15 +1,15 @@
 {{-- Usage: <x-card>...</x-card> or <x-card title="..." description="...">...</x-card> --}}
 @props(['title' => null, 'description' => null])
 
-<div {{ $attributes->merge(['class' => 'rounded-lg border border-zinc-200 bg-white shadow-card']) }}>
+<div {{ $attributes->merge(['class' => 'rounded-lg border border-border bg-card shadow-card']) }}>
     @if ($title || $description || isset($header))
-        <div class="flex items-start justify-between gap-4 border-b border-zinc-100 px-5 py-4">
+        <div class="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
             <div class="min-w-0">
                 @if ($title)
-                    <h3 class="text-sm font-semibold text-zinc-900">{{ $title }}</h3>
+                    <h3 class="font-display text-[15px] font-semibold tracking-tight text-fg">{{ $title }}</h3>
                 @endif
                 @if ($description)
-                    <p class="mt-0.5 text-sm text-zinc-500">{{ $description }}</p>
+                    <p class="mt-0.5 text-sm text-muted">{{ $description }}</p>
                 @endif
             </div>
             {{ $header ?? '' }}
