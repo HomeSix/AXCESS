@@ -16,7 +16,6 @@ class BranchController extends Controller
     public function create(): View
     {
         $branch = new Branch([
-            'timezone' => 'Asia/Kuala_Lumpur',
             'opens_at' => '08:00',
             'closes_at' => '22:00',
             'is_24_hours' => false,

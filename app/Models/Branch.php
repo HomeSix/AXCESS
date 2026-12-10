@@ -15,7 +15,6 @@ class Branch extends Model
         'code',
         'address',
         'phone',
-        'timezone',
         'opens_at',
         'closes_at',
         'is_24_hours',

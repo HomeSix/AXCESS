@@ -1,59 +1,202 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AXCESS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Clinic staff scheduling with **coverage validation** — a small multi-branch clinic group can
+build weekly/monthly rosters, approve leave, track standby and replacements, and check that the
+required number of doctors and nurses are actually *working* (not on break) at every point of
+the opening day.
 
-## About Laravel
+Rebuilt from scratch against `REQUIREMENTS.md`; every phase is verified by tests.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Area | Choice |
+|---|---|
+| PHP | 8.2+ (developed on 8.5) |
+| Framework | Laravel 12 |
+| Database (dev) | MySQL / MariaDB — database `axcess`, `utf8mb4_unicode_ci` |
+| Database (tests) | SQLite in-memory |
+| Frontend | Blade + Tailwind CDN + Alpine CDN (no build step) |
+| Auth | Session (email + password) and Google OAuth (existing accounts only) |
+| Timezone | `Asia/Kuala_Lumpur` (`APP_TIMEZONE`) |
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Setup
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+# 1. Database (XAMPP example)
+#    start MySQL, then:
+/opt/lampp/bin/mysql -u root -e "CREATE DATABASE axcess CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
-## Laravel Sponsors
+# 2. App
+composer install
+cp .env.example .env
+php artisan key:generate
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# 3. Configure .env
+#    DB_CONNECTION=mysql, DB_HOST=127.0.0.1, DB_PORT=3306,
+#    DB_DATABASE=axcess, DB_USERNAME=root, DB_PASSWORD=
 
-### Premium Partners
+# 4. Schema + demo data
+php artisan migrate:fresh --seed
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# 5. Run
+php artisan serve
+```
 
-## Contributing
+Open http://127.0.0.1:8000 — you are redirected to `/login`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Required PHP extensions
 
-## Code of Conduct
+`pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip`, and **`pdo_sqlite`** for the test suite.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Demo accounts
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Password for every account: `password`.
 
-## License
+| Role | Email | Scope |
+|---|---|---|
+| Admin | `admin@axcess.test` | all branches, settings, audit |
+| Manager | `manager@axcess.test` | Main Clinic |
+| Manager | `north.manager@axcess.test` | North Clinic |
+| Staff | `doctor1@axcess.test` … `doctor4@axcess.test` | own schedule |
+| Staff | `nurse1@axcess.test` … `nurse5@axcess.test` | own schedule |
+| Staff | `reception@axcess.test` | own schedule |
+| Staff | `north.doctor@axcess.test`, `north.doctor2@axcess.test` | North |
+| Staff | `north.nurse1@axcess.test` … `north.nurse4@axcess.test` | North |
+| Staff | `north.reception@axcess.test` | North |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The login page has a demo panel that fills these in (remove it before a real deployment).
+
+---
+
+## What each role can do
+
+### Admin
+- Manage branches (create provisions department, requirements and templates automatically)
+- Manage staff in any branch, any role; set per-staff leave allowance
+- Schedule shifts in any branch, reassign shifts
+- Manage standby duties
+- Approve/reject/cancel leave
+- Reports, settings (rules, coverage requirements, position allowances), audit log
+
+### Manager
+- Bound to their own branch everywhere
+- Create/edit/delete shifts and standby duties for their branch
+- Create/edit/delete **staff only** (`role=staff`, own branch) — cannot escalate roles
+- Approve/reject leave in their branch, but **not their own**
+- Reports and dashboard for their branch
+
+### Staff
+- See only their own shifts and leave
+- Request leave, cancel their own pending requests
+- See their leave allowance balance
+- Can toggle week/month view for themselves without changing the branch default
+
+---
+
+## Core rules
+
+### Coverage engine (`App\Services\CoverageService`)
+
+- 30-minute slots across the branch's opening window.
+- A person counts as **working** unless a break covers the slot.
+- Required staff per position comes from `staffing_requirements`
+  (a department-specific row overrides the branch-wide row).
+- While someone of a position is on break the requirement relaxes to `break_min`, but is
+  **clamped to `1..normal_min`** — a misconfigured `0` can never create an uncovered hole.
+- `normal_min = 0` means the position is not required at all.
+- 24-hour branches are judged for the whole day; overnight shifts are judged per calendar day.
+- **Cancelled shifts never count** (replacement shifts do).
+
+### Overtime
+
+Worked minutes (shift minus breaks) that fall **outside** the opening window are reported as
+overtime. They are tracked separately and never affect coverage requirements.
+
+### Shift validation
+
+Applied on create/update, in this order: times → break inside shift → department belongs to
+branch → staff belongs to branch → length (`min`/`max`) → overlap → approved leave → weekly cap
+→ minimum rest. Reassignments reuse the availability checks (overlap, weekly cap, rest) without
+re-checking the shift length, since the shift already exists.
+
+### Leave
+
+- Types: annual, sick, emergency, unpaid, other. Reason required.
+- Overlap with existing pending/approved leave is rejected.
+- Approving appends a warning when shifts overlap the leave.
+- Allowance = per-staff override → position default → 14 days. Only **approved** leave counts;
+  pending is shown but not deducted. Counters reset each calendar year.
+
+### Replacements
+
+Reassigning a shift: the original becomes `cancelled`, a real shift is created for the
+replacement (same times/department/breaks), and a `replacements` row links original → absent →
+replacement. The replacement's overlap/weekly/rest rules are enforced.
+
+---
+
+## Week vs month view
+
+`branches.schedule_view` stores the branch default (`week` or `month`). A manager/admin changing
+the view saves it for the whole branch. Staff can change it for their own viewing only.
+
+---
+
+## Google sign-in (optional)
+
+1. Create an OAuth client in Google Cloud Console.
+2. Set in `.env`:
+
+```env
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
+```
+
+3. The "Continue with Google" button appears automatically.
+
+Only accounts that already exist in AXCESS can sign in with Google (matched by Google id, then
+by email). There is no self-registration.
+
+---
+
+## Testing
+
+```bash
+php artisan test
+```
+
+- Feature tests cover auth, branches, staff, shifts, shift validation, coverage, leave,
+  dashboard, reports, settings, audit, standby, replacements and security.
+- Tests run on SQLite in-memory, so they are independent of the dev database.
+
+---
+
+## Deployment checklist
+
+- [ ] `APP_ENV=production`, `APP_DEBUG=false`, fresh `APP_KEY`
+- [ ] `APP_URL` set to the real URL
+- [ ] Database credentials in `.env` (never commit `.env`)
+- [ ] `php artisan migrate --force`
+- [ ] `php artisan config:cache` / `route:cache` (if using OPcache)
+- [ ] Remove the demo-accounts panel from `resources/views/auth/login.blade.php`
+- [ ] Configure Google OAuth redirect for the production domain (or leave blank to hide it)
+- [ ] Web server points at `public/`
+- [ ] Mail stays on `log` unless email is actually required (no email is sent by the app)
+
+---
+
+## Known limits (deliberate)
+
+- No registration, password reset, profile page or email verification.
+- No branch delete, no department/position CRUD screens (seeded/provisioned only).
+- No drag-and-drop scheduling, no notifications, no exports.
+- One break per shift in the UI (schema supports many).
+- No per-branch timezone: the app runs on a single timezone (`Asia/Kuala_Lumpur`).
+- Coverage runs in PHP per 30-minute slot; fine for this scale, not for thousands of shifts.

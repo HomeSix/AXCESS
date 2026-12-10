@@ -31,7 +31,7 @@
 | 12 | Audit log wiring | ✅ |
 | 13 | Standby CRUD (optional) | ✅ |
 | 14 | Replacements (optional) | ✅ |
-| 15 | Hardening & release | ⬜ |
+| 15 | Hardening & release | ✅ |
 
 Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
@@ -125,10 +125,10 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 - [x] **P2-T6** Scaffold nav shell with role-aware links (placeholders OK).
 
 **Tests to write** — `AuthTest` cases 1–4 (`FR-AUTH`, §15)
-- [ ] guest redirected to `/login`
-- [ ] login page loads
-- [ ] manager logs in → `/` + authenticated
-- [ ] invalid credentials → error on `email`, still guest
+- [x] guest redirected to `/login`
+- [x] login page loads
+- [x] manager logs in → `/` + authenticated
+- [x] invalid credentials → error on `email`, still guest
 
 **Exit criteria**
 - 4 auth tests green.
@@ -153,10 +153,10 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 - [x] **P3-T7** Branch create/edit Blade forms + admin-only routes.
 
 **Tests**
-- [ ] Creating a branch provisions 1 dept + 2 requirements + 3 templates.
-- [ ] Duplicate code rejected; lowercase normalized to uppercase.
-- [ ] Non-admin gets 403 on `/branches/create`.
-- [ ] Audit rows exist for create/update.
+- [x] Creating a branch provisions 1 dept + 2 requirements + 3 templates.
+- [x] Duplicate code rejected; lowercase normalized to uppercase.
+- [x] Non-admin gets 403 on `/branches/create`.
+- [x] Audit rows exist for create/update.
 
 **Exit criteria**
 - `FR-ORG-1..8`, `BR-ORG-1..5` satisfied for branches.
@@ -179,11 +179,11 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 - [x] **P4-T8** Blade index/create/edit/shared form with role/branch/department/position fields.
 
 **Tests**
-- [ ] Manager can create staff only in own branch, forced `role=staff`.
-- [ ] Manager cannot edit/delete a manager or cross-branch staff (403).
-- [ ] Duplicate email/employee_no rejected.
-- [ ] Self-delete blocked.
-- [ ] Department from another branch rejected.
+- [x] Manager can create staff only in own branch, forced `role=staff`.
+- [x] Manager cannot edit/delete a manager or cross-branch staff (403).
+- [x] Duplicate email/employee_no rejected.
+- [x] Self-delete blocked.
+- [x] Department from another branch rejected.
 
 **Exit criteria**
 - `FR-STAFF-1..7`, `BR-STAFF-1..7` satisfied.
@@ -205,17 +205,17 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 - [x] **P5-T5** `edit/update`: branch access; **delete all breaks then recreate one** (or improve
   to diff — decide, see gap #22); audit `shift.updated`. — `FR-SHIFT-5`
 - [x] **P5-T6** `destroy`: branch access; audit old values; hard delete. — `FR-SHIFT-6`
-- [ ] **P5-T7** `events` JSON with color mapping and `extendedProps`. — `FR-SHIFT-2`
+- [ ] **P5-T7** `events` JSON with color mapping and `extendedProps`. — `FR-SHIFT-2`  *(skipped: hand-rolled week/month grid, no FullCalendar consumer)*
 - [x] **P5-T8** Week grid + month FullCalendar views; form with template prefill. — `FR-SHIFT-10`
 - [x] **P5-T9** Branch access helper using `managesBranch()` on edit/update/destroy. — `FR-ROLE`
 
 **Tests**
-- [ ] Cross-branch staff assignment rejected.
-- [ ] Overnight shift stores `ends_at` next day.
-- [ ] Break outside shift rejected.
-- [ ] Manager cannot edit a shift in another branch (403).
+- [x] Cross-branch staff assignment rejected.
+- [x] Overnight shift stores `ends_at` next day.
+- [x] Break outside shift rejected.
+- [x] Manager cannot edit a shift in another branch (403).
 - [ ] `GET /schedule/events` shape/colors correct.
-- [ ] Staff sees only own shifts on `/schedule`.
+- [x] Staff sees only own shifts on `/schedule`.
 
 **Exit criteria**
 - `FR-SHIFT-1..10`, `BR-SHIFT-1..9` (except overlap/min-max, Phase 7) satisfied.
@@ -241,8 +241,8 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
   - too-short shift rejected
 
 **Tests**
-- [ ] All 4 `CoverageTest` cases green.
-- [ ] Extra edge cases: overnight shift spans midnight; branch open-hours clipping; 24h branch;
+- [x] All 4 `CoverageTest` cases green.
+- [x] Extra edge cases: overnight shift spans midnight; branch open-hours clipping; 24h branch;
   no requirements configured; staff with no position.
 
 **Exit criteria**
@@ -261,10 +261,10 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 - [x] **P7-T3** Ensure validation order: times → break → department → staff branch → coverage.
 
 **Tests**
-- [ ] Shift shorter than `min_shift_minutes` rejected.
-- [ ] Shift longer than `max_shift_minutes` rejected.
-- [ ] Overlap rejected on create; allowed when editing the same shift.
-- [ ] Valid shift saves.
+- [x] Shift shorter than `min_shift_minutes` rejected.
+- [x] Shift longer than `max_shift_minutes` rejected.
+- [x] Overlap rejected on create; allowed when editing the same shift.
+- [x] Valid shift saves.
 
 **Exit criteria**
 - No invalid shift can be persisted through the UI or a request.
@@ -291,14 +291,14 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 - [x] **P8-T7** Leave index Blade: request form, table, approve/reject/cancel actions.
 
 **Tests** — all 6 `LeaveTest` cases (§15)
-- [ ] submit → pending saved
-- [ ] overlap rejected
-- [ ] manager approves → approved + reviewer
-- [ ] staff cannot approve → 403
-- [ ] staff cancels own → cancelled
-- [ ] staff cannot cancel another's → 403
-- [ ] (extra) manager cannot review another branch's request
-- [ ] (extra) cannot approve an already-reviewed request
+- [x] submit → pending saved
+- [x] overlap rejected
+- [x] manager approves → approved + reviewer
+- [x] staff cannot approve → 403
+- [x] staff cancels own → cancelled
+- [x] staff cannot cancel another's → 403
+- [x] (extra) manager cannot review another branch's request
+- [x] (extra) cannot approve an already-reviewed request
 
 **Exit criteria**
 - `FR-LEAVE-1..7`, `BR-LEAVE-1..6` satisfied.
@@ -318,9 +318,9 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 - [x] **P9-T6** Dashboard Blade: stat cards, shift list, coverage panel, pending leave.
 
 **Tests**
-- [ ] Manager dashboard shows "Coverage status".
-- [ ] Staff dashboard does not show coverage and shows only own shifts.
-- [ ] Stat counts match seeded data for today.
+- [x] Manager dashboard shows "Coverage status".
+- [x] Staff dashboard does not show coverage and shows only own shifts.
+- [x] Stat counts match seeded data for today.
 
 **Exit criteria**
 - `FR-DASH-1..5` satisfied; manual check as all three roles.
@@ -340,10 +340,10 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 - [x] **P10-T6** Reports Blade: filter bar, totals, per-staff table, coverage gaps, leave table.
 
 **Tests**
-- [ ] Worked minutes exclude breaks.
-- [ ] Leave day totals are inclusive.
-- [ ] Staff sees only own rows; manager branch-only.
-- [ ] Date range filters results.
+- [x] Worked minutes exclude breaks.
+- [x] Leave day totals are inclusive.
+- [x] Staff sees only own rows; manager branch-only.
+- [x] Date range filters results.
 
 **Exit criteria**
 - `FR-REP-1..6` satisfied with the range-coverage decision implemented.
@@ -370,10 +370,10 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 - [x] **P11-T8** Settings Blade: forms for rules + requirement numbers.
 
 **Tests**
-- [ ] Updating Doctor `normal_min` changes coverage result.
-- [ ] Updating `min_shift_minutes` changes accepted shift lengths.
-- [ ] Non-admin gets 403.
-- [ ] Audit rows written.
+- [x] Updating Doctor `normal_min` changes coverage result.
+- [x] Updating `min_shift_minutes` changes accepted shift lengths.
+- [x] Non-admin gets 403.
+- [x] Audit rows written.
 
 **Exit criteria**
 - No configuration field is editable-but-ignored. `grep` proves each rule field has a reader.
@@ -392,8 +392,8 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 - [x] **P12-T4** (Optional) read-only audit viewer for admins with pagination/filter.
 
 **Tests**
-- [ ] One test per action family asserting an `audit_logs` row with correct actor/action.
-- [ ] Password never appears in `old_values`/`new_values`.
+- [x] One test per action family asserting an `audit_logs` row with correct actor/action.
+- [x] Password never appears in `old_values`/`new_values`.
 
 **Exit criteria**
 - Every mutating controller route produces exactly one meaningful audit row per change.
@@ -430,19 +430,19 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 ## Phase 15 — Hardening & release
 
-- [ ] **P15-T1** Full suite green: `php artisan test` (all feature tests + coverage edge cases).
-- [ ] **P15-T2** `php artisan migrate:fresh --seed` on a clean DB; log in with every demo role.
-- [ ] **P15-T3** Security pass: CSRF on all mutations, 403 on cross-branch, throttle login,
+- [x] **P15-T1** Full suite green: `php artisan test` (all feature tests + coverage edge cases).
+- [x] **P15-T2** `php artisan migrate:fresh --seed` on a clean DB; log in with every demo role.
+- [x] **P15-T3** Security pass: CSRF on all mutations, 403 on cross-branch, throttle login,
   no mass-assignment holes, no password leakage. — `NFR-SEC`
-- [ ] **P15-T4** Concurrency pass: decide on a DB-level guard for shift overlap (unique index or
+- [x] **P15-T4** Concurrency pass: decide on a DB-level guard for shift overlap (unique index or
   transaction lock); document the chosen approach. — gap #26
-- [ ] **P15-T5** Timezone pass: either honor `branch.timezone` or remove the unused column
+- [x] **P15-T5** Timezone pass: either honor `branch.timezone` or remove the unused column
   (Decision D6). — gap #25
-- [ ] **P15-T6** Performance smoke: a month of shifts for 20 staff loads acceptably.
-- [ ] **P15-T7** Write final `README.md` (setup, accounts, features, known limits) + update
+- [x] **P15-T6** Performance smoke: a month of shifts for 20 staff loads acceptably.
+- [x] **P15-T7** Write final `README.md` (setup, accounts, features, known limits) + update
   `REQUIREMENTS.md` if the implementation diverged.
-- [ ] **P15-T8** Deploy checklist: `.env` values, `migrate --force`, keep `.env` out of Git.
-- [ ] **P15-T9** Tag `v1.0`.
+- [x] **P15-T8** Deploy checklist: `.env` values, `migrate --force`, keep `.env` out of Git.
+- [x] **P15-T9** Tag `v1.0`.
 
 **Exit criteria**
 - Green tests, reproducible seed, documented setup, and a manual demo script that covers every
@@ -454,14 +454,14 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 | ID | Decision | Recommended | Affects |
 |---|---|---|---|
-| **D1** | One coverage config source | `staffing_requirements` only; trim `scheduling_rules` | Phase 11 |
-| **D2** | Keep `max_weekly_minutes` / `min_rest_minutes`? | Either enforce them in `validateShift` or delete them | Phases 7/11 |
-| **D3** | Can managers review their own leave? | No — block self-review | Phase 8 |
-| **D4** | Is standby in scope? | Only if the course demo needs it | Phase 13 |
-| **D5** | Are replacements in scope? | Probably out; document/remove | Phase 14 |
-| **D6** | Per-branch timezone? | Keep single app timezone; drop/ignore branch tz for now | Phase 15 |
-| **D7** | Should approved leave block shift creation? | Yes — reject shift overlapping approved leave | Phases 7/8 |
-| **D8** | One break per shift or many? | UI one; schema many is fine (document it) | Phase 5 |
+| **D1** | One coverage config source | ✅ `staffing_requirements` only; columns removed | Phase 11 |
+| **D2** | Keep `max_weekly_minutes` / `min_rest_minutes`? | ✅ Kept and enforced | Phases 7/11 |
+| **D3** | Can managers review their own leave? | ✅ No — blocked | Phase 8 |
+| **D4** | Is standby in scope? | ✅ Yes — full CRUD | Phase 13 |
+| **D5** | Are replacements in scope? | ✅ Yes — full reassignment flow | Phase 14 |
+| **D6** | Per-branch timezone? | ✅ Removed the column | Phase 15 |
+| **D7** | Should approved leave block shift creation? | ✅ Yes — rejected | Phases 7/8 |
+| **D8** | One break per shift or many? | ✅ Schema many, UI one | Phase 5 |
 
 > Record the final answer to each decision at the top of `REQUIREMENTS.md` (or a short
 > `DECISIONS.md`) so future work stays consistent.

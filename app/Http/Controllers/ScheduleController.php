@@ -104,7 +104,18 @@ class ScheduleController extends Controller
         $actor = $request->user();
         $data = $this->validated($request, $actor);
 
-        [$shift, $break] = DB::transaction(function () use ($data, $actor) {
+        $shift = DB::transaction(function () use ($data, $actor) {
+            // Serialise assignments for this staff member so two concurrent requests
+            // cannot both pass the overlap check.
+            User::query()->whereKey($data['user_id'])->lockForUpdate()->first();
+
+            $this->guardShift([
+                'user_id' => $data['user_id'],
+                'branch_id' => $data['branch_id'],
+                'starts_at' => $data['starts_at'],
+                'ends_at' => $data['ends_at'],
+            ]);
+
             $shift = Shift::query()->create([
                 'user_id' => $data['user_id'],
                 'branch_id' => $data['branch_id'],
@@ -121,7 +132,7 @@ class ScheduleController extends Controller
 
             AuditLog::record('shift.created', $shift, [], $this->auditedFields($shift));
 
-            return [$shift, $data['break']];
+            return $shift;
         });
 
         return redirect()
@@ -154,6 +165,15 @@ class ScheduleController extends Controller
         $data = $this->validated($request, $actor, $shift);
 
         DB::transaction(function () use ($shift, $data): void {
+            User::query()->whereKey($data['user_id'])->lockForUpdate()->first();
+
+            $this->guardShift([
+                'user_id' => $data['user_id'],
+                'branch_id' => $data['branch_id'],
+                'starts_at' => $data['starts_at'],
+                'ends_at' => $data['ends_at'],
+            ], $shift->id);
+
             $old = $this->auditedFields($shift);
 
             $shift->update([
@@ -258,20 +278,22 @@ class ScheduleController extends Controller
             ]);
         }
 
-        $errors = app(CoverageService::class)->validateAssignment([
-            'user_id' => $replacement->id,
-            'branch_id' => $shift->branch_id,
-            'starts_at' => $shift->starts_at,
-            'ends_at' => $shift->ends_at,
-        ]);
-
-        if ($errors !== []) {
-            throw ValidationException::withMessages([
-                'replacement_user_id' => implode(' ', $errors),
-            ]);
-        }
-
         DB::transaction(function () use ($shift, $replacement, $actor, $data): void {
+            User::query()->whereKey($replacement->id)->lockForUpdate()->first();
+
+            $errors = app(CoverageService::class)->validateAssignment([
+                'user_id' => $replacement->id,
+                'branch_id' => $shift->branch_id,
+                'starts_at' => $shift->starts_at,
+                'ends_at' => $shift->ends_at,
+            ]);
+
+            if ($errors !== []) {
+                throw ValidationException::withMessages([
+                    'replacement_user_id' => implode(' ', $errors),
+                ]);
+            }
+
             $newShift = Shift::query()->create([
                 'user_id' => $replacement->id,
                 'branch_id' => $shift->branch_id,
@@ -464,15 +486,7 @@ class ScheduleController extends Controller
             ];
         }
 
-        $this->guardShift([
-            'user_id' => $data['user_id'],
-            'branch_id' => $branchId,
-            'starts_at' => $start,
-            'ends_at' => $end,
-        ], $shift?->id);
-
-        return [
-            'user_id' => (int) $data['user_id'],
+        return [            'user_id' => (int) $data['user_id'],
             'branch_id' => $branchId,
             'department_id' => $departmentId,
             'starts_at' => $start,
