@@ -25,6 +25,7 @@ class DashboardController extends Controller
         $shiftsToday = Shift::query()
             ->with(['user.position', 'department', 'breaks'])
             ->where('branch_id', $branch->id)
+            ->where('status', '!=', 'cancelled')
             ->between($dayStart, $dayEnd)
             ->when($actor->role === 'staff', fn ($query) => $query->where('user_id', $actor->id))
             ->orderBy('starts_at')

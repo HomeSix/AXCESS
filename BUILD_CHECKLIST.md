@@ -30,7 +30,7 @@
 | 11 | Settings (single source of truth) | ✅ |
 | 12 | Audit log wiring | ✅ |
 | 13 | Standby CRUD (optional) | ✅ |
-| 14 | Replacements (optional) | ⬜ |
+| 14 | Replacements (optional) | ✅ |
 | 15 | Hardening & release | ⬜ |
 
 Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
@@ -416,12 +416,12 @@ Legend: ⬜ not started · 🟡 in progress · ✅ done · ⏸ blocked
 
 ## Phase 14 — Replacements (optional)
 
-- [ ] **P14-T1** Decide if replacements are in scope (Decision D5).
-- [ ] **P14-T2** Workflow: pick original shift → absent user (auto) → replacement user from
+- [x] **P14-T1** Decide if replacements are in scope (Decision D5).
+- [x] **P14-T2** Workflow: pick original shift → absent user (auto) → replacement user from
   standby/branch → create record.
-- [ ] **P14-T3** Prevent replacement user from overlapping/duplicate assignment (reuse shift
+- [x] **P14-T3** Prevent replacement user from overlapping/duplicate assignment (reuse shift
   overlap rules).
-- [ ] **P14-T4** Audit `replacement.created`.
+- [x] **P14-T4** Audit `replacement.created`.
 
 **Exit criteria**
 - Either a working replacement flow, or the table/model is removed/documented as out of scope.

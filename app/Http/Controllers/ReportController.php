@@ -23,6 +23,7 @@ class ReportController extends Controller
         $shifts = Shift::query()
             ->with(['user.position', 'breaks'])
             ->where('branch_id', $branch->id)
+            ->where('status', '!=', 'cancelled')
             ->between($from->copy()->startOfDay(), $to->copy()->addDay()->startOfDay())
             ->when($actor->role === 'staff', fn ($query) => $query->where('user_id', $actor->id))
             ->get();

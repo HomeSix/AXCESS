@@ -48,7 +48,7 @@ class ScheduleController extends Controller
         }
 
         $shifts = Shift::query()
-            ->with(['user.position', 'department', 'breaks'])
+            ->with(['user.position', 'department', 'breaks', 'replacements.replacementUser'])
             ->where('branch_id', $branch->id)
             ->when($actor->role === 'staff', fn ($query) => $query->where('user_id', $actor->id))
             ->between($rangeStart, $rangeEnd)
@@ -200,6 +200,120 @@ class ScheduleController extends Controller
         return redirect()
             ->route('schedule.index', ['week' => $week, 'branch' => $branchId])
             ->with('status', 'Shift deleted.');
+    }
+
+    public function reassignForm(Request $request, Shift $shift): View
+    {
+        $actor = $request->user();
+        $this->authorizeShift($actor, $shift);
+
+        abort_if($shift->status === 'cancelled', 404);
+
+        return view('schedule.reassign', [
+            'shift' => $shift->load('user.position', 'breaks'),
+            'branch' => $shift->branch,
+            'candidates' => User::query()
+                ->where('branch_id', $shift->branch_id)
+                ->whereKeyNot($shift->user_id)
+                ->active()
+                ->orderBy('name')
+                ->get(),
+        ]);
+    }
+
+    /**
+     * Hand a shift to a replacement: the original shift is cancelled, a real shift is
+     * created for the replacement so coverage stays correct, and a replacement record
+     * links the two.
+     */
+    public function reassign(Request $request, Shift $shift): RedirectResponse
+    {
+        $actor = $request->user();
+        $this->authorizeShift($actor, $shift);
+
+        abort_if($shift->status === 'cancelled', 404);
+
+        $data = $request->validate([
+            'replacement_user_id' => ['required', 'exists:users,id'],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $replacement = User::query()->findOrFail($data['replacement_user_id']);
+
+        if ((int) $replacement->branch_id !== (int) $shift->branch_id) {
+            throw ValidationException::withMessages([
+                'replacement_user_id' => 'That staff member belongs to a different branch.',
+            ]);
+        }
+
+        if ($replacement->is($shift->user)) {
+            throw ValidationException::withMessages([
+                'replacement_user_id' => 'Choose someone other than the absent staff member.',
+            ]);
+        }
+
+        if ($replacement->status !== 'active') {
+            throw ValidationException::withMessages([
+                'replacement_user_id' => 'That staff member is inactive.',
+            ]);
+        }
+
+        $errors = app(CoverageService::class)->validateAssignment([
+            'user_id' => $replacement->id,
+            'branch_id' => $shift->branch_id,
+            'starts_at' => $shift->starts_at,
+            'ends_at' => $shift->ends_at,
+        ]);
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages([
+                'replacement_user_id' => implode(' ', $errors),
+            ]);
+        }
+
+        DB::transaction(function () use ($shift, $replacement, $actor, $data): void {
+            $newShift = Shift::query()->create([
+                'user_id' => $replacement->id,
+                'branch_id' => $shift->branch_id,
+                'department_id' => $shift->department_id,
+                'shift_template_id' => $shift->shift_template_id,
+                'starts_at' => $shift->starts_at,
+                'ends_at' => $shift->ends_at,
+                'status' => 'scheduled',
+                'notes' => 'Covering for '.$shift->user->name,
+                'created_by' => $actor->id,
+            ]);
+
+            foreach ($shift->breaks()->get() as $break) {
+                $newShift->breaks()->create([
+                    'starts_at' => $break->starts_at,
+                    'ends_at' => $break->ends_at,
+                    'type' => $break->type,
+                    'notes' => $break->notes,
+                ]);
+            }
+
+            $shift->update(['status' => 'cancelled']);
+
+            $record = $shift->replacements()->create([
+                'absent_user_id' => $shift->user_id,
+                'replacement_user_id' => $replacement->id,
+                'reason' => $data['reason'] ?? null,
+                'created_by' => $actor->id,
+            ]);
+
+            AuditLog::record('shift.reassigned', $shift, ['status' => 'scheduled'], ['status' => 'cancelled']);
+            AuditLog::record('replacement.created', $record, [], [
+                'original_shift_id' => $shift->id,
+                'absent_user_id' => $shift->user_id,
+                'replacement_user_id' => $replacement->id,
+                'new_shift_id' => $newShift->id,
+            ]);
+        });
+
+        return redirect()
+            ->route('schedule.index', ['week' => $shift->starts_at->toDateString(), 'branch' => $shift->branch_id])
+            ->with('status', 'Shift reassigned to '.$replacement->name.'.');
     }
 
     /**

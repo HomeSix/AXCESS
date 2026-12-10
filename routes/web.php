@@ -51,6 +51,8 @@ Route::middleware(['auth', 'role:admin,manager'])->group(function () {
     Route::get('/schedule/{shift}/edit', [ScheduleController::class, 'edit'])->name('schedule.edit');
     Route::put('/schedule/{shift}', [ScheduleController::class, 'update'])->name('schedule.update');
     Route::delete('/schedule/{shift}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
+    Route::get('/schedule/{shift}/reassign', [ScheduleController::class, 'reassignForm'])->name('schedule.reassign');
+    Route::post('/schedule/{shift}/reassign', [ScheduleController::class, 'reassign'])->name('schedule.reassign.store');
 });
 
 Route::middleware(['auth', 'role:admin,manager'])->group(function () {

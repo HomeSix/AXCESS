@@ -110,6 +110,7 @@ class CoverageService
         $shifts = Shift::query()
             ->with(['user.position', 'breaks'])
             ->where('branch_id', $branchId)
+            ->where('status', '!=', 'cancelled')
             ->when($departmentId !== null, fn ($query) => $query->where('department_id', $departmentId))
             ->where('starts_at', '<', $windowEnd)
             ->where('ends_at', '>', $windowStart)
@@ -237,8 +238,33 @@ class CoverageService
             $errors[] = "Shift is longer than the {$rules->max_shift_minutes}-minute maximum.";
         }
 
+        return array_merge($errors, $this->validateAssignment($data, $ignoreShiftId));
+    }
+
+    /**
+     * Availability checks for assigning an existing shift to a staff member:
+     * overlap, weekly cap and rest. No length checks.
+     *
+     * @param  array{user_id: int|string, branch_id: int|string, starts_at: \DateTimeInterface|string, ends_at: \DateTimeInterface|string}  $data
+     * @return list<string>
+     */
+    public function validateAssignment(array $data, ?int $ignoreShiftId = null): array
+    {
+        $errors = [];
+
+        $start = Carbon::parse($data['starts_at']);
+        $end = Carbon::parse($data['ends_at']);
+
+        if ($end->lessThanOrEqualTo($start)) {
+            return ['The end time must be after the start time.'];
+        }
+
+        $rules = $this->rules((int) $data['branch_id']);
+        $minutes = (int) round(($end->getTimestamp() - $start->getTimestamp()) / 60);
+
         $overlaps = Shift::query()
             ->where('user_id', $data['user_id'])
+            ->where('status', '!=', 'cancelled')
             ->when($ignoreShiftId !== null, fn ($query) => $query->whereKeyNot($ignoreShiftId))
             ->where('starts_at', '<', $end)
             ->where('ends_at', '>', $start)
@@ -253,6 +279,7 @@ class CoverageService
 
         $weeklyMinutes = (int) Shift::query()
             ->where('user_id', $data['user_id'])
+            ->where('status', '!=', 'cancelled')
             ->when($ignoreShiftId !== null, fn ($query) => $query->whereKeyNot($ignoreShiftId))
             ->where('starts_at', '<', $weekEnd)
             ->where('ends_at', '>', $weekStart)
@@ -268,6 +295,7 @@ class CoverageService
 
         $previous = Shift::query()
             ->where('user_id', $data['user_id'])
+            ->where('status', '!=', 'cancelled')
             ->when($ignoreShiftId !== null, fn ($query) => $query->whereKeyNot($ignoreShiftId))
             ->where('ends_at', '<=', $start)
             ->orderByDesc('ends_at')
@@ -286,6 +314,7 @@ class CoverageService
 
         $next = Shift::query()
             ->where('user_id', $data['user_id'])
+            ->where('status', '!=', 'cancelled')
             ->when($ignoreShiftId !== null, fn ($query) => $query->whereKeyNot($ignoreShiftId))
             ->where('starts_at', '>=', $end)
             ->orderBy('starts_at')
