@@ -1,5 +1,5 @@
 {{--
-    Authenticated shell: ink rail + paper workspace + persistent status bar.
+    Authenticated shell: paper workspace + collapsible ink rail on the right.
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
@@ -13,16 +13,17 @@
     @include('partials.styles')
 </head>
 <body class="h-full bg-bg font-sans text-fg antialiased">
-<div x-data="{ sidebarOpen: false }" class="min-h-full">
+<div x-data="{ open: window.innerWidth >= 1024 }" class="min-h-full">
 
-    <div x-show="sidebarOpen" x-cloak x-transition.opacity
-         @click="sidebarOpen = false"
+    {{-- Backdrop (mobile) --}}
+    <div x-show="open" x-cloak x-transition.opacity
+         @click="open = false"
          class="fixed inset-0 z-40 bg-black/50 lg:hidden"></div>
 
-    {{-- Ink rail --}}
+    {{-- Ink rail, anchored right --}}
     <aside x-cloak
-           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-rail bg-rail text-rail-fg transition-transform duration-200 lg:translate-x-0">
+           :class="open ? 'translate-x-0' : 'translate-x-full'"
+           class="fixed inset-y-0 right-0 z-50 flex w-60 flex-col border-l border-rail bg-rail text-rail-fg transition-transform duration-200">
         <div class="flex h-28 flex-col items-center justify-center border-b border-rail-fg/15 px-4">
             <a href="{{ route('dashboard') }}" class="flex items-center justify-center">
                 <img src="{{ asset('images/brand/logo-light.png') }}" alt="{{ config('app.name') }}" class="h-14 w-auto">
@@ -61,11 +62,12 @@
     </aside>
 
     {{-- Workspace --}}
-    <div class="flex min-h-full flex-col pb-12 lg:pl-60">
+    <div class="flex min-h-full flex-col pb-12 transition-[padding] duration-200"
+         :class="open ? 'lg:pr-60' : 'lg:pr-0'">
         <header class="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-bg/90 px-5 backdrop-blur sm:px-8">
-            <button type="button" @click="sidebarOpen = true"
-                    class="-ml-1 inline-flex h-8 w-8 items-center justify-center text-muted transition hover:text-fg lg:hidden"
-                    aria-label="Open navigation">
+            <button type="button" @click="open = !open"
+                    class="-ml-1 inline-flex h-8 w-8 items-center justify-center text-muted transition hover:text-fg"
+                    aria-label="Toggle navigation" :aria-expanded="open">
                 <x-icon name="menu" class="h-5 w-5" />
             </button>
 
@@ -94,7 +96,8 @@
     </div>
 
     {{-- Status bar --}}
-    <div class="fixed inset-x-0 bottom-0 z-20 flex h-8 items-center justify-between border-t border-border bg-card px-4 lg:left-60"
+    <div class="fixed inset-x-0 bottom-0 z-20 flex h-8 items-center justify-between border-t border-border bg-card px-4 transition-[right] duration-200"
+         :class="open ? 'lg:right-60' : 'lg:right-0'"
          x-data="{ now: new Date() }" x-init="setInterval(() => now = new Date(), 1000)">
         <div class="flex items-center gap-4 overflow-hidden">
             <span class="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">AXCESS</span>

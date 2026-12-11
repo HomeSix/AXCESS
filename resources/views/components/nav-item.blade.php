@@ -1,7 +1,7 @@
 @props(['href' => '#', 'active' => false, 'icon' => null, 'index' => null])
 
 <a href="{{ $href }}" @class([
-    'group flex items-center gap-3 border-l-2 py-2 pl-3 pr-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors',
+    'group flex items-center gap-3 border-r-2 py-2 pl-2 pr-3 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors',
     'border-rail-fg bg-rail-fg text-rail' => $active,
     'border-transparent text-rail-fg/55 hover:border-rail-fg/40 hover:text-rail-fg' => ! $active,
 ])>
