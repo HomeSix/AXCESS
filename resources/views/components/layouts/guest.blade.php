@@ -35,11 +35,11 @@
     </header>
 
     <main class="flex-1">
-        <div class="mx-auto w-full max-w-content px-6 py-10 lg:py-16">
-            <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="mx-auto w-full max-w-content px-6 py-8 lg:py-16">
+            <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
 
-                {{-- Statement column --}}
-                <section class="lg:col-span-7">
+                {{-- Statement column (desktop only; mobile goes straight to the form) --}}
+                <section class="hidden lg:col-span-7 lg:block">
                     <a href="/" class="inline-flex">
                         <img src="{{ asset('images/brand/logo-dark.png') }}" alt="{{ config('app.name') }}"
                              class="h-16 w-auto dark:hidden">
@@ -72,11 +72,14 @@
 
                 {{-- Form column --}}
                 <section class="lg:col-span-5 lg:border-l lg:border-border lg:pl-12">
-                    <div class="mb-6 lg:hidden">
+                    <div class="mb-8 lg:hidden">
                         <img src="{{ asset('images/brand/logo-dark.png') }}" alt="{{ config('app.name') }}"
-                             class="h-10 w-auto dark:hidden">
+                             class="h-12 w-auto dark:hidden">
                         <img src="{{ asset('images/brand/logo-light.png') }}" alt="{{ config('app.name') }}"
-                             class="hidden h-10 w-auto dark:block">
+                             class="hidden h-12 w-auto dark:block">
+                        <p class="mt-4 max-w-[36ch] text-[14px] leading-relaxed text-muted">
+                            Staff scheduling with 30-minute coverage checks.
+                        </p>
                     </div>
 
                     {{ $slot }}
