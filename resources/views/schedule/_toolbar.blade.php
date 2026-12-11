@@ -13,7 +13,13 @@
         ? ['month' => now()->format('Y-m')]
         : ['week' => now()->startOfWeek()->toDateString()];
 
-    $weekLink = ['view' => 'week', 'week' => $rangeStart->toDateString()];
+    // Switching to Week should land on the current week when browsing the current
+    // month, otherwise on the week containing the first of the month being viewed.
+    $weekAnchor = ($isMonth && $rangeStart->isSameMonth(now()))
+        ? now()->startOfWeek()
+        : $rangeStart->copy()->startOfWeek();
+
+    $weekLink = ['view' => 'week', 'week' => $weekAnchor->toDateString()];
     $monthLink = ['view' => 'month', 'month' => $rangeStart->format('Y-m')];
 
     if ($actor->isAdmin()) {
