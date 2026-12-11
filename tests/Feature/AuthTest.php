@@ -26,8 +26,8 @@ class AuthTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('Welcome back')
-            ->assertSee('Demo accounts');
+            ->assertSee('name="email"', false)
+            ->assertSee('name="password"', false);
     }
 
     public function test_manager_can_log_in(): void
