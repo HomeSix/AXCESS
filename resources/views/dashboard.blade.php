@@ -50,9 +50,9 @@
                     'border-l border-border' => ! $loop->first,
                     'border-t border-border sm:border-t-0' => $loop->index >= 2,
                 ])>
-                    <p class="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-muted">{{ $label }}</p>
+                    <p class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">{{ $label }}</p>
                     <p class="mt-1.5 font-display text-3xl font-semibold leading-none tracking-[-0.03em] text-fg tabular">{{ $value }}</p>
-                    <p class="mt-1.5 font-mono text-[10px] text-muted">{{ $hint }}</p>
+                    <p class="mt-1.5 font-mono text-xs text-muted">{{ $hint }}</p>
                 </div>
             @endforeach
         </div>

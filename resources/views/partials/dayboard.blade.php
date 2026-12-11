@@ -27,12 +27,12 @@
     {{-- Time header --}}
     <div class="flex border-b border-border">
         <div class="w-40 shrink-0 border-r border-border px-2 py-1.5 sm:w-48">
-            <p class="font-mono text-[8px] uppercase tracking-[0.18em] text-muted">Staff</p>
+            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Staff</p>
         </div>
         <div class="relative h-6 flex-1">
             @for ($h = $startHour; $h <= $endHour; $h++)
                 @php $left = (($h * 60 - $openMin) / $totalMinutes) * 100; @endphp
-                <span class="absolute top-1 -translate-x-1/2 font-mono text-[8px] tabular text-muted"
+                <span class="absolute top-1 -translate-x-1/2 font-mono text-[10px] tabular text-muted"
                       style="left: {{ $left }}%;">{{ sprintf('%02d', $h % 24) }}</span>
             @endfor
         </div>
@@ -44,8 +44,8 @@
 
         <div class="flex border-b border-border/60 last:border-b-0">
             <div class="w-40 shrink-0 border-r border-border px-2 py-2 sm:w-48">
-                <p class="truncate text-[12px] font-medium leading-tight text-fg">{{ $person->name }}</p>
-                <p class="truncate font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                <p class="truncate text-[13px] font-medium leading-tight text-fg">{{ $person->name }}</p>
+                <p class="truncate font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
                     {{ $person->position?->name ?? 'No position' }}
                 </p>
             </div>
@@ -92,16 +92,16 @@
                            ])
                            style="left: {{ $leftPct }}%; width: max(3rem, {{ $widthPct }}%); height: {{ $rowHeight - 12 }}px;">
                             <p @class([
-                                'truncate font-mono text-[10px] font-medium leading-tight tabular',
+                                'truncate font-mono text-[11px] font-medium leading-tight tabular',
                                 'text-fg' => ! $isCancelled,
                                 'text-muted line-through' => $isCancelled,
                             ])>
                                 {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }}
                                 @if ($shift->isOvernight())
-                                    <span class="text-[9px] uppercase text-amber-700 dark:text-amber-400">+1</span>
+                                    <span class="text-[10px] uppercase text-amber-700 dark:text-amber-400">+1</span>
                                 @endif
                             </p>
-                            <p class="truncate font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                            <p class="truncate font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
                                 {{ $shift->department?->name ?? 'No department' }}
                                 @if ($shift->breaks->isNotEmpty())
                                     · break {{ $shift->breaks->first()->starts_at->format('H:i') }}–{{ $shift->breaks->first()->ends_at->format('H:i') }}
@@ -128,7 +128,7 @@
     @if ($outside->isNotEmpty())
         <div class="flex flex-wrap gap-1 border-t border-border px-2 py-2">
             @foreach ($outside as $shift)
-                <span class="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                <span class="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
                     {{ $shift->user?->name }} · {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }} outside
                 </span>
             @endforeach
