@@ -229,6 +229,53 @@ class LeaveTest extends TestCase
             ->assertDontSee($this->northStaff->name);
     }
 
+    public function test_admin_self_approval_is_marked_in_the_audit_log(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Admin',
+            'email' => 'admin@axcess.test',
+            'password' => 'password',
+            'role' => 'admin',
+            'status' => 'active',
+        ]);
+
+        $leave = LeaveRequest::query()->create([
+            'user_id' => $admin->id,
+            'leave_type' => 'annual',
+            'starts_on' => $this->inDays(5),
+            'ends_on' => $this->inDays(6),
+            'reason' => 'Admin trip',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($admin)
+            ->patch("/leave/{$leave->id}/approve")
+            ->assertRedirect(route('leave.index'));
+
+        $log = \App\Models\AuditLog::query()
+            ->where('action', 'leave.approved')
+            ->where('auditable_id', $leave->id)
+            ->firstOrFail();
+
+        $this->assertSame('self-approved', $log->reason);
+    }
+
+    public function test_reviewing_someone_elses_leave_has_no_self_reason(): void
+    {
+        $leave = $this->leaveFor($this->staff, 'pending');
+
+        $this->actingAs($this->manager)
+            ->patch("/leave/{$leave->id}/approve")
+            ->assertRedirect(route('leave.index'));
+
+        $log = \App\Models\AuditLog::query()
+            ->where('action', 'leave.approved')
+            ->where('auditable_id', $leave->id)
+            ->firstOrFail();
+
+        $this->assertNull($log->reason);
+    }
+
     private function inDays(int $days): string
     {
         return Carbon::today()->addDays($days)->toDateString();

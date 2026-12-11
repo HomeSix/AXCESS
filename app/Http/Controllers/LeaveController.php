@@ -119,11 +119,13 @@ class LeaveController extends Controller
             'manager_notes' => $notes !== '' ? $notes : null,
         ]);
 
+        $selfReviewed = $actor->is($leaveRequest->user);
+
         AuditLog::record('leave.approved', $leaveRequest, [], [
             'status' => 'approved',
             'reviewed_by' => $actor->id,
             'overlapping_shifts' => $overlappingShifts,
-        ]);
+        ], $selfReviewed ? 'self-approved' : null);
 
         return redirect()
             ->route('leave.index')
@@ -145,10 +147,12 @@ class LeaveController extends Controller
             'manager_notes' => $notes !== '' ? $notes : null,
         ]);
 
+        $selfReviewed = $actor->is($leaveRequest->user);
+
         AuditLog::record('leave.rejected', $leaveRequest, [], [
             'status' => 'rejected',
             'reviewed_by' => $actor->id,
-        ]);
+        ], $selfReviewed ? 'self-rejected' : null);
 
         return redirect()
             ->route('leave.index')
