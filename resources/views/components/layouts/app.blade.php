@@ -65,12 +65,6 @@
     <div class="flex min-h-full flex-col pb-12 transition-[padding] duration-200"
          :class="open ? 'lg:pr-60' : 'lg:pr-0'">
         <header class="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-bg/90 px-5 backdrop-blur sm:px-8">
-            <button type="button" @click="open = !open"
-                    class="-ml-1 inline-flex h-8 w-8 items-center justify-center text-muted transition hover:text-fg"
-                    aria-label="Toggle navigation" :aria-expanded="open">
-                <x-icon name="menu" class="h-5 w-5" />
-            </button>
-
             <div class="min-w-0 flex-1">
                 <h1 class="truncate font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
                     {{ $title ?? 'Dashboard' }}
@@ -85,6 +79,12 @@
                     title="Toggle theme" aria-label="Toggle theme">
                 <x-icon name="sun" class="h-4 w-4 dark:hidden" />
                 <x-icon name="moon" class="hidden h-4 w-4 dark:block" />
+            </button>
+
+            <button type="button" @click="open = !open"
+                    class="inline-flex h-8 w-8 items-center justify-center border border-border text-muted transition hover:border-fg hover:text-fg"
+                    aria-label="Toggle navigation" :aria-expanded="open">
+                <x-icon name="menu" class="h-5 w-5" />
             </button>
         </header>
 
