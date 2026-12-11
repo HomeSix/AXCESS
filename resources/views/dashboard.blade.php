@@ -23,10 +23,6 @@
                         </x-select>
                     </form>
                 @endif
-
-                @if ($actor->canManage())
-                    <x-button :href="route('schedule.create')" size="sm">Add shift</x-button>
-                @endif
             </div>
         </div>
 
@@ -79,6 +75,7 @@
                 @include('partials.dayboard', [
                     'day' => now(),
                     'shifts' => $shiftsToday,
+                    'lanes' => $staffList,
                     'openMin' => $openMin,
                     'closeMin' => $closeMin,
                     'canEdit' => $actor->canManage() && $actor->managesBranch($branch->id),

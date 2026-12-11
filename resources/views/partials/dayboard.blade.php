@@ -1,7 +1,7 @@
 {{--
     Single-day time board.
-    Expects: $day (Carbon), $shifts (Collection), $openMin, $closeMin, $canEdit.
-    Staff are laid out in lanes; blocks are positioned by the clock.
+    Expects: $day, $shifts, $lanes (staff collection), $openMin, $closeMin, $canEdit.
+    One lane per staff member, including people with no shift today.
 --}}
 @php
     $hourHeight = 56;
@@ -10,8 +10,10 @@
     $startHour = intdiv($openMin, 60);
     $endHour = intdiv($closeMin + 59, 60);
 
-    // Lane assignment so overlapping shifts never sit on top of each other.
-    $lanes = [];
+    $laneUsers = ($lanes ?? collect())->values();
+    $laneCount = max(1, $laneUsers->count());
+    $laneOf = $laneUsers->pluck('id')->flip();
+
     $blocks = [];
 
     foreach ($shifts->sortBy('starts_at') as $shift) {
@@ -22,34 +24,35 @@
             $endMin += 1440;
         }
 
-        $visible = $startMin < $closeMin && $endMin > $openMin;
-        $lane = 0;
-
-        while (isset($lanes[$lane]) && $lanes[$lane] > $startMin) {
-            $lane++;
-        }
-
-        $lanes[$lane] = $endMin;
-
-        if (! $visible) {
+        if ($startMin >= $closeMin || $endMin <= $openMin) {
             continue;
         }
 
-        $top = max(0, $startMin - $openMin) / 60 * $hourHeight;
-        $bottom = min($totalMinutes, $endMin - $openMin) / 60 * $hourHeight;
-
         $blocks[] = [
             'shift' => $shift,
-            'lane' => $lane,
-            'top' => $top,
-            'height' => max(22, $bottom - $top),
+            'lane' => (int) ($laneOf[$shift->user_id] ?? 0),
+            'top' => max(0, $startMin - $openMin) / 60 * $hourHeight,
+            'height' => max(24, (min($totalMinutes, $endMin - $openMin) - max(0, $startMin - $openMin)) / 60 * $hourHeight),
         ];
     }
-
-    $laneCount = max(1, count($lanes));
 @endphp
 
-<div class="flex">
+@if ($laneUsers->isNotEmpty())
+    <div class="flex">
+        <div class="w-14 shrink-0"></div>
+        <div class="grid min-w-0 flex-1" style="grid-template-columns: repeat({{ $laneCount }}, minmax(0, 1fr));">
+            @foreach ($laneUsers as $person)
+                <div class="border-l border-border/60 px-1.5 pb-1.5">
+                    <p class="truncate font-mono text-[8px] uppercase tracking-[0.08em] text-muted" title="{{ $person->name }}">
+                        {{ $person->name }}
+                    </p>
+                </div>
+            @endforeach
+        </div>
+    </div>
+@endif
+
+<div class="flex border-t border-border">
     {{-- Clock axis --}}
     <div class="w-14 shrink-0 border-r border-border" style="height: {{ $height }}px">
         @for ($h = $startHour; $h < $endHour; $h++)
@@ -63,25 +66,34 @@
 
     {{-- Board --}}
     <div class="relative min-w-0 flex-1" style="height: {{ $height }}px">
+        {{-- hour rules --}}
         <div class="pointer-events-none absolute inset-0"
              style="background-image: repeating-linear-gradient(to bottom, transparent 0, transparent {{ $hourHeight - 1 }}px, rgb(var(--border) / 0.55) {{ $hourHeight - 1 }}px, rgb(var(--border) / 0.55) {{ $hourHeight }}px);"></div>
+
+        {{-- lane dividers --}}
+        <div class="pointer-events-none absolute inset-0 grid"
+             style="grid-template-columns: repeat({{ $laneCount }}, minmax(0, 1fr));">
+            @for ($i = 0; $i < $laneCount; $i++)
+                <div class="border-l border-border/50 first:border-l-0"></div>
+            @endfor
+        </div>
 
         @forelse ($blocks as $block)
             @php
                 $shift = $block['shift'];
                 $slug = $shift->user?->position?->slug;
-                $accent = match ($slug) {
-                    'doctor' => 'border-l-accent bg-accent/8',
-                    'nurse' => 'border-l-success bg-success/8',
-                    default => 'border-l-muted bg-subtle/60',
+                $edge = match ($slug) {
+                    'doctor' => 'border-l-accent',
+                    'nurse' => 'border-l-success',
+                    default => 'border-l-muted',
                 };
                 $left = ($block['lane'] / $laneCount) * 100;
                 $width = (1 / $laneCount) * 100;
             @endphp
 
             <a @if ($canEdit) href="{{ route('schedule.edit', $shift) }}" @endif
-               class="group absolute overflow-hidden rounded-sm border border-border border-l-2 px-2 py-1 transition-colors hover:border-fg {{ $accent }}"
-               style="top: {{ $block['top'] }}px; height: {{ $block['height'] }}px; left: calc({{ $left }}% + 4px); width: calc({{ $width }}% - 8px);">
+               class="group absolute overflow-hidden rounded-sm border border-border border-l-2 bg-card px-1.5 py-1 transition-colors hover:border-fg {{ $edge }}"
+               style="top: {{ $block['top'] }}px; height: {{ $block['height'] }}px; left: calc({{ $left }}% + 3px); width: calc({{ $width }}% - 6px);">
                 <p class="truncate font-mono text-[10px] font-medium leading-tight tabular text-fg">
                     {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }}
                     @if ($shift->isOvernight())
@@ -91,14 +103,14 @@
                 @if ($block['height'] > 34)
                     <p class="truncate text-[12px] font-medium leading-tight text-fg">{{ $shift->user?->name }}</p>
                 @endif
-                @if ($block['height'] > 54)
-                    <p class="truncate font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+                @if ($block['height'] > 56)
+                    <p class="truncate font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
                         {{ $shift->user?->position?->name }}
                         @if ($shift->department) / {{ $shift->department->name }} @endif
                     </p>
                 @endif
-                @if ($block['height'] > 76 && $shift->breaks->isNotEmpty())
-                    <p class="truncate font-mono text-[9px] text-muted tabular">
+                @if ($block['height'] > 84 && $shift->breaks->isNotEmpty())
+                    <p class="truncate font-mono text-[9px] leading-tight text-muted tabular">
                         break {{ $shift->breaks->first()->starts_at->format('H:i') }}–{{ $shift->breaks->first()->ends_at->format('H:i') }}
                     </p>
                 @endif
