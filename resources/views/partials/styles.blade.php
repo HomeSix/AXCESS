@@ -41,6 +41,10 @@
                     },
                     success: 'rgb(var(--success) / <alpha-value>)',
                     warning: 'rgb(var(--warning) / <alpha-value>)',
+                    rail: {
+                        DEFAULT: 'rgb(var(--rail) / <alpha-value>)',
+                        fg: 'rgb(var(--rail-fg) / <alpha-value>)',
+                    },
                     danger: {
                         DEFAULT: 'rgb(var(--danger) / <alpha-value>)',
                         foreground: 'rgb(var(--primary-fg) / <alpha-value>)',
@@ -107,6 +111,8 @@
         --danger-hover: 140 40 32;
         --success: 24 121 78;
         --warning: 154 103 0;
+        --rail: 28 27 24;
+        --rail-fg: 243 240 232;
     }
 
     .dark {
@@ -127,6 +133,8 @@
         --danger-hover: 200 80 66;
         --success: 74 222 128;
         --warning: 251 191 36;
+        --rail: 14 14 13;
+        --rail-fg: 244 240 231;
     }
 
     [x-cloak] { display: none !important; }

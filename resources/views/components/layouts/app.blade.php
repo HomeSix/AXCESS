@@ -1,6 +1,5 @@
 {{--
-    Authenticated application shell — editorial layout.
-    Usage: <x-layouts.app title="Dashboard"> ... </x-layouts.app>
+    Authenticated shell: ink rail + paper workspace + persistent status bar.
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
@@ -18,26 +17,20 @@
 
     <div x-show="sidebarOpen" x-cloak x-transition.opacity
          @click="sidebarOpen = false"
-         class="fixed inset-0 z-40 bg-zinc-900/40 lg:hidden"></div>
+         class="fixed inset-0 z-40 bg-black/50 lg:hidden"></div>
 
-    {{-- Sidebar --}}
+    {{-- Ink rail --}}
     <aside x-cloak
            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-border bg-card transition-transform duration-200 lg:translate-x-0">
-        <div class="flex h-24 items-center justify-center border-b border-border px-5">
+           class="fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-rail bg-rail text-rail-fg transition-transform duration-200 lg:translate-x-0">
+        <div class="flex h-28 flex-col items-center justify-center border-b border-rail-fg/15 px-4">
             <a href="{{ route('dashboard') }}" class="flex items-center justify-center">
-                <img src="{{ asset('images/brand/logo-dark.png') }}" alt="{{ config('app.name') }}"
-                     class="h-12 w-auto dark:hidden">
-                <img src="{{ asset('images/brand/logo-light.png') }}" alt="{{ config('app.name') }}"
-                     class="hidden h-12 w-auto dark:block">
+                <img src="{{ asset('images/brand/logo-light.png') }}" alt="{{ config('app.name') }}" class="h-14 w-auto">
             </a>
+            <p class="mt-2 font-mono text-[8px] uppercase tracking-[0.3em] text-rail-fg/40">Staff scheduling</p>
         </div>
 
-        <div class="px-5 pb-1 pt-5">
-            <p class="font-mono text-[9px] font-medium uppercase tracking-[0.22em] text-muted">Menu</p>
-        </div>
-
-        <nav class="flex-1 space-y-0.5 overflow-y-auto px-2 py-2">
+        <nav class="flex-1 overflow-y-auto py-4">
             @isset($navigation)
                 {{ $navigation }}
             @else
@@ -45,20 +38,20 @@
             @endisset
         </nav>
 
-        <div class="border-t border-border p-3">
+        <div class="border-t border-rail-fg/15 p-3">
             @auth
                 <div class="flex items-center gap-3 px-1 py-1">
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center border border-border bg-subtle font-mono text-[10px] font-semibold text-fg-soft">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center border border-rail-fg/30 font-mono text-[10px] font-medium text-rail-fg">
                         {{ auth()->user()->initials() }}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-[13px] font-medium text-fg">{{ auth()->user()->name }}</p>
-                        <p class="truncate font-mono text-[9px] uppercase tracking-[0.14em] text-muted">{{ auth()->user()->role }}</p>
+                        <p class="truncate text-[13px] font-medium text-rail-fg">{{ auth()->user()->name }}</p>
+                        <p class="truncate font-mono text-[9px] uppercase tracking-[0.14em] text-rail-fg/50">{{ auth()->user()->role }}</p>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" title="Sign out" aria-label="Sign out"
-                                class="inline-flex h-7 w-7 items-center justify-center text-muted transition hover:text-fg">
+                                class="inline-flex h-7 w-7 items-center justify-center text-rail-fg/50 transition hover:text-rail-fg">
                             <x-icon name="logout" class="h-4 w-4" />
                         </button>
                     </form>
@@ -67,8 +60,8 @@
         </div>
     </aside>
 
-    {{-- Main column --}}
-    <div class="lg:pl-60">
+    {{-- Workspace --}}
+    <div class="flex min-h-full flex-col pb-12 lg:pl-60">
         <header class="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-bg/90 px-5 backdrop-blur sm:px-8">
             <button type="button" @click="sidebarOpen = true"
                     class="-ml-1 inline-flex h-8 w-8 items-center justify-center text-muted transition hover:text-fg lg:hidden"
@@ -77,7 +70,7 @@
             </button>
 
             <div class="min-w-0 flex-1">
-                <h1 class="truncate font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
+                <h1 class="truncate font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
                     {{ $title ?? 'Dashboard' }}
                 </h1>
             </div>
@@ -93,11 +86,29 @@
             </button>
         </header>
 
-        <main class="mx-auto w-full max-w-content px-5 py-8 sm:px-8">
+        <main class="mx-auto w-full max-w-content flex-1 px-5 py-8 sm:px-8">
             @include('partials.flash')
 
             {{ $slot }}
         </main>
+    </div>
+
+    {{-- Status bar --}}
+    <div class="fixed inset-x-0 bottom-0 z-20 flex h-8 items-center justify-between border-t border-border bg-card px-4 lg:left-60"
+         x-data="{ now: new Date() }" x-init="setInterval(() => now = new Date(), 1000)">
+        <div class="flex items-center gap-4 overflow-hidden">
+            <span class="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">AXCESS</span>
+            <span class="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-muted sm:inline">
+                {{ auth()->user()?->branch?->name ?? 'All branches' }}
+            </span>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+                <span x-text="now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })"></span>
+            </span>
+            <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">{{ now()->format('D j M Y') }}</span>
+        </div>
     </div>
 </div>
 

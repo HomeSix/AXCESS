@@ -2,8 +2,7 @@
     <div x-data="{ fill(email) { $refs.email.value = email; $refs.password.value = 'password'; } }">
 
         <div class="flex items-baseline justify-between">
-            <h2 class="font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-fg">Welcome back</h2>
-            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">01 — Access</span>
+            <h2 class="font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] text-fg">Welcome back</h2>
         </div>
 
         <form method="POST" action="{{ route('login') }}" class="mt-6">
