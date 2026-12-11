@@ -75,6 +75,7 @@
                 @include('partials.dayboard', [
                     'day' => now(),
                     'shifts' => $shiftsToday,
+                    'lanes' => $staffList,
                     'openMin' => $openMin,
                     'closeMin' => $closeMin,
                     'canEdit' => $actor->canManage() && $actor->managesBranch($branch->id),
