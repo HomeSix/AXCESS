@@ -1,143 +1,137 @@
 {{--
-    Single-day time board.
+    Single-day timeline: one row per staff member, time running left to right.
     Expects: $day, $shifts, $lanes (staff collection), $openMin, $closeMin, $canEdit.
-    One lane per staff member, including people with no shift today.
 --}}
 @php
-    $hourHeight = 56;
+    $rowHeight = 56;
     $totalMinutes = max(1, $closeMin - $openMin);
-    $height = ($totalMinutes / 60) * $hourHeight;
     $startHour = intdiv($openMin, 60);
     $endHour = intdiv($closeMin + 59, 60);
 
-    $laneUsers = ($lanes ?? collect())->values();
-    $laneCount = max(1, $laneUsers->count());
-    $laneOf = $laneUsers->pluck('id')->flip();
+    $staff = ($lanes ?? collect())->values();
 
-    $blocks = [];
-
-    foreach ($shifts->sortBy('starts_at') as $shift) {
-        $startMin = $shift->starts_at->hour * 60 + $shift->starts_at->minute;
-        $endMin = $shift->ends_at->hour * 60 + $shift->ends_at->minute;
-
-        if ($shift->ends_at->toDateString() !== $shift->starts_at->toDateString()) {
-            $endMin += 1440;
-        }
-
-        if ($startMin >= $closeMin || $endMin <= $openMin) {
-            continue;
-        }
-
-        $blocks[] = [
-            'shift' => $shift,
-            'lane' => (int) ($laneOf[$shift->user_id] ?? 0),
-            'top' => max(0, $startMin - $openMin) / 60 * $hourHeight,
-            'height' => max(24, (min($totalMinutes, $endMin - $openMin) - max(0, $startMin - $openMin)) / 60 * $hourHeight),
-        ];
+    // If no staff list was supplied, fall back to the people who have shifts.
+    if ($staff->isEmpty()) {
+        $staff = $shifts->pluck('user')->filter()->unique('id')->values();
     }
+
+    $shiftsByUser = $shifts->groupBy('user_id');
+
+    $nowMinutes = now()->hour * 60 + now()->minute;
+    $nowPercent = ($nowMinutes > $openMin && $nowMinutes < $closeMin)
+        ? (($nowMinutes - $openMin) / $totalMinutes) * 100
+        : null;
 @endphp
 
-@if ($laneUsers->isNotEmpty())
-    <div class="flex">
-        <div class="w-14 shrink-0"></div>
-        <div class="grid min-w-0 flex-1" style="grid-template-columns: repeat({{ $laneCount }}, minmax(0, 1fr));">
-            @foreach ($laneUsers as $person)
-                <div class="border-l border-border/60 px-1.5 pb-1.5">
-                    <p class="truncate font-mono text-[8px] uppercase tracking-[0.08em] text-muted" title="{{ $person->name }}">
-                        {{ $person->name }}
-                    </p>
-                </div>
-            @endforeach
+<div class="border-t border-border">
+    {{-- Time header --}}
+    <div class="flex border-b border-border">
+        <div class="w-40 shrink-0 border-r border-border px-2 py-1.5 sm:w-48">
+            <p class="font-mono text-[8px] uppercase tracking-[0.18em] text-muted">Staff</p>
         </div>
-    </div>
-@endif
-
-<div class="flex border-t border-border">
-    {{-- Clock axis --}}
-    <div class="w-14 shrink-0 border-r border-border" style="height: {{ $height }}px">
-        @for ($h = $startHour; $h < $endHour; $h++)
-            <div class="relative" style="height: {{ $hourHeight }}px">
-                <span class="absolute -top-1.5 right-2 font-mono text-[9px] tabular text-muted">
-                    {{ sprintf('%02d:00', $h % 24) }}
-                </span>
-            </div>
-        @endfor
-    </div>
-
-    {{-- Board --}}
-    <div class="relative min-w-0 flex-1" style="height: {{ $height }}px">
-        {{-- hour rules --}}
-        <div class="pointer-events-none absolute inset-0"
-             style="background-image: repeating-linear-gradient(to bottom, transparent 0, transparent {{ $hourHeight - 1 }}px, rgb(var(--border) / 0.55) {{ $hourHeight - 1 }}px, rgb(var(--border) / 0.55) {{ $hourHeight }}px);"></div>
-
-        {{-- lane dividers --}}
-        <div class="pointer-events-none absolute inset-0 grid"
-             style="grid-template-columns: repeat({{ $laneCount }}, minmax(0, 1fr));">
-            @for ($i = 0; $i < $laneCount; $i++)
-                <div class="border-l border-border/50 first:border-l-0"></div>
+        <div class="relative h-6 flex-1">
+            @for ($h = $startHour; $h <= $endHour; $h++)
+                @php $left = (($h * 60 - $openMin) / $totalMinutes) * 100; @endphp
+                <span class="absolute top-1 -translate-x-1/2 font-mono text-[8px] tabular text-muted"
+                      style="left: {{ $left }}%;">{{ sprintf('%02d', $h % 24) }}</span>
             @endfor
         </div>
+    </div>
 
-        @forelse ($blocks as $block)
-            @php
-                $shift = $block['shift'];
-                $slug = $shift->user?->position?->slug;
-                $edge = match ($slug) {
-                    'doctor' => 'border-l-accent',
-                    'nurse' => 'border-l-success',
-                    default => 'border-l-muted',
-                };
-                $left = ($block['lane'] / $laneCount) * 100;
-                $width = (1 / $laneCount) * 100;
-            @endphp
+    {{-- Staff rows --}}
+    @forelse ($staff as $person)
+        @php $personShifts = $shiftsByUser->get($person->id, collect()); @endphp
 
-            <a @if ($canEdit) href="{{ route('schedule.edit', $shift) }}" @endif
-               class="group absolute overflow-hidden rounded-sm border border-border border-l-2 bg-card px-1.5 py-1 transition-colors hover:border-fg {{ $edge }}"
-               style="top: {{ $block['top'] }}px; height: {{ $block['height'] }}px; left: calc({{ $left }}% + 3px); width: calc({{ $width }}% - 6px);">
-                <p class="truncate font-mono text-[10px] font-medium leading-tight tabular text-fg">
-                    {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }}
-                    @if ($shift->isOvernight())
-                        <span class="text-[9px] uppercase text-amber-700 dark:text-amber-400">+1</span>
-                    @endif
+        <div class="flex border-b border-border/60 last:border-b-0">
+            <div class="w-40 shrink-0 border-r border-border px-2 py-2 sm:w-48">
+                <p class="truncate text-[12px] font-medium leading-tight text-fg">{{ $person->name }}</p>
+                <p class="truncate font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                    {{ $person->position?->name ?? 'No position' }}
                 </p>
-                @if ($block['height'] > 34)
-                    <p class="truncate text-[12px] font-medium leading-tight text-fg">{{ $shift->user?->name }}</p>
-                @endif
-                @if ($block['height'] > 56)
-                    <p class="truncate font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
-                        {{ $shift->user?->position?->name }}
-                        @if ($shift->department) / {{ $shift->department->name }} @endif
-                    </p>
-                @endif
-                @if ($block['height'] > 84 && $shift->breaks->isNotEmpty())
-                    <p class="truncate font-mono text-[9px] leading-tight text-muted tabular">
-                        break {{ $shift->breaks->first()->starts_at->format('H:i') }}–{{ $shift->breaks->first()->ends_at->format('H:i') }}
-                    </p>
-                @endif
-            </a>
-        @empty
-            <div class="absolute inset-0 flex items-center justify-center">
-                <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">No shifts scheduled</p>
             </div>
-        @endforelse
 
-        {{-- Shifts outside opening hours --}}
-        @php
-            $outside = $shifts->filter(function ($shift) use ($openMin, $closeMin) {
-                $startMin = $shift->starts_at->hour * 60 + $shift->starts_at->minute;
+            <div class="relative flex-1" style="height: {{ $rowHeight }}px;">
+                {{-- Hour rules --}}
+                <div class="pointer-events-none absolute inset-0"
+                     style="background-image: repeating-linear-gradient(to right, transparent 0, transparent calc({{ 100 / max(1, $endHour - $startHour) }}% - 1px), rgb(var(--border) / 0.5) calc({{ 100 / max(1, $endHour - $startHour) }}% - 1px), rgb(var(--border) / 0.5) calc({{ 100 / max(1, $endHour - $startHour) }}%));"></div>
 
-                return $startMin < $openMin || $startMin >= $closeMin;
-            });
-        @endphp
+                @if ($nowPercent !== null)
+                    <div class="pointer-events-none absolute inset-y-0 z-10 border-l border-primary/50"
+                         style="left: {{ $nowPercent }}%;"></div>
+                @endif
 
-        @if ($outside->isNotEmpty())
-            <div class="absolute inset-x-1 bottom-1 flex flex-wrap gap-1">
-                @foreach ($outside as $shift)
-                    <span class="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
-                        {{ $shift->user?->name }} · {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }} outside
-                    </span>
+                @foreach ($personShifts as $shift)
+                    @php
+                        $startMin = $shift->starts_at->hour * 60 + $shift->starts_at->minute;
+                        $endMin = $shift->ends_at->hour * 60 + $shift->ends_at->minute;
+
+                        if ($shift->ends_at->toDateString() !== $shift->starts_at->toDateString()) {
+                            $endMin += 1440;
+                        }
+
+                        $visible = $startMin < $closeMin && $endMin > $openMin;
+
+                        $leftPct = (max(0, $startMin - $openMin) / $totalMinutes) * 100;
+                        $widthPct = ((min($totalMinutes, $endMin - $openMin) - max(0, $startMin - $openMin)) / $totalMinutes) * 100;
+
+                        $slug = $person->position?->slug;
+                        $edge = match ($slug) {
+                            'doctor' => 'border-l-accent',
+                            'nurse' => 'border-l-success',
+                            default => 'border-l-muted',
+                        };
+                        $isCancelled = $shift->status === 'cancelled';
+                    @endphp
+
+                    @if ($visible)
+                        <a @if ($canEdit && ! $isCancelled) href="{{ route('schedule.edit', $shift) }}" @endif
+                           @class([
+                               'group absolute top-1.5 z-20 overflow-hidden rounded-sm border border-border border-l-2 bg-card px-1.5 py-1 transition-colors hover:border-fg',
+                               $edge,
+                               'opacity-60' => $isCancelled,
+                           ])
+                           style="left: {{ $leftPct }}%; width: max(3rem, {{ $widthPct }}%); height: {{ $rowHeight - 12 }}px;">
+                            <p @class([
+                                'truncate font-mono text-[10px] font-medium leading-tight tabular',
+                                'text-fg' => ! $isCancelled,
+                                'text-muted line-through' => $isCancelled,
+                            ])>
+                                {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }}
+                                @if ($shift->isOvernight())
+                                    <span class="text-[9px] uppercase text-amber-700 dark:text-amber-400">+1</span>
+                                @endif
+                            </p>
+                            <p class="truncate font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                                {{ $shift->department?->name ?? 'No department' }}
+                                @if ($shift->breaks->isNotEmpty())
+                                    · break {{ $shift->breaks->first()->starts_at->format('H:i') }}–{{ $shift->breaks->first()->ends_at->format('H:i') }}
+                                @endif
+                            </p>
+                        </a>
+                    @endif
                 @endforeach
             </div>
-        @endif
-    </div>
+        </div>
+    @empty
+        <p class="px-4 py-10 text-center text-sm text-muted">No staff to show.</p>
+    @endforelse
+
+    {{-- Shifts outside opening hours --}}
+    @php
+        $outside = $shifts->filter(function ($shift) use ($openMin, $closeMin) {
+            $startMin = $shift->starts_at->hour * 60 + $shift->starts_at->minute;
+
+            return $startMin < $openMin || $startMin >= $closeMin;
+        });
+    @endphp
+
+    @if ($outside->isNotEmpty())
+        <div class="flex flex-wrap gap-1 border-t border-border px-2 py-2">
+            @foreach ($outside as $shift)
+                <span class="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                    {{ $shift->user?->name }} · {{ $shift->starts_at->format('H:i') }}–{{ $shift->ends_at->format('H:i') }} outside
+                </span>
+            @endforeach
+        </div>
+    @endif
 </div>
