@@ -1,7 +1,6 @@
 {{--
-    Single-day time board.
-    Expects: $day, $shifts, $lanes (staff collection), $openMin, $closeMin, $canEdit.
-    One lane per staff member, including people with no shift today.
+    Single-day time board: time runs down the left, shifts are positioned by the clock.
+    Expects: $day, $shifts, $openMin, $closeMin, $canEdit.
 --}}
 @php
     $hourHeight = 56;
@@ -10,10 +9,8 @@
     $startHour = intdiv($openMin, 60);
     $endHour = intdiv($closeMin + 59, 60);
 
-    $laneUsers = ($lanes ?? collect())->values();
-    $laneCount = max(1, $laneUsers->count());
-    $laneOf = $laneUsers->pluck('id')->flip();
-
+    // Lane packing so overlapping shifts never sit on top of each other.
+    $lanes = [];
     $blocks = [];
 
     foreach ($shifts->sortBy('starts_at') as $shift) {
@@ -24,33 +21,32 @@
             $endMin += 1440;
         }
 
-        if ($startMin >= $closeMin || $endMin <= $openMin) {
+        $visible = $startMin < $closeMin && $endMin > $openMin;
+        $lane = 0;
+
+        while (isset($lanes[$lane]) && $lanes[$lane] > $startMin) {
+            $lane++;
+        }
+
+        $lanes[$lane] = $endMin;
+
+        if (! $visible) {
             continue;
         }
 
+        $top = max(0, $startMin - $openMin) / 60 * $hourHeight;
+        $bottom = min($totalMinutes, $endMin - $openMin) / 60 * $hourHeight;
+
         $blocks[] = [
             'shift' => $shift,
-            'lane' => (int) ($laneOf[$shift->user_id] ?? 0),
-            'top' => max(0, $startMin - $openMin) / 60 * $hourHeight,
-            'height' => max(24, (min($totalMinutes, $endMin - $openMin) - max(0, $startMin - $openMin)) / 60 * $hourHeight),
+            'lane' => $lane,
+            'top' => $top,
+            'height' => max(24, $bottom - $top),
         ];
     }
-@endphp
 
-@if ($laneUsers->isNotEmpty())
-    <div class="flex">
-        <div class="w-14 shrink-0"></div>
-        <div class="grid min-w-0 flex-1" style="grid-template-columns: repeat({{ $laneCount }}, minmax(0, 1fr));">
-            @foreach ($laneUsers as $person)
-                <div class="border-l border-border/60 px-1.5 pb-1.5">
-                    <p class="truncate font-mono text-[8px] uppercase tracking-[0.08em] text-muted" title="{{ $person->name }}">
-                        {{ $person->name }}
-                    </p>
-                </div>
-            @endforeach
-        </div>
-    </div>
-@endif
+    $laneCount = max(1, count($lanes));
+@endphp
 
 <div class="flex border-t border-border">
     {{-- Clock axis --}}
@@ -66,17 +62,8 @@
 
     {{-- Board --}}
     <div class="relative min-w-0 flex-1" style="height: {{ $height }}px">
-        {{-- hour rules --}}
         <div class="pointer-events-none absolute inset-0"
              style="background-image: repeating-linear-gradient(to bottom, transparent 0, transparent {{ $hourHeight - 1 }}px, rgb(var(--border) / 0.55) {{ $hourHeight - 1 }}px, rgb(var(--border) / 0.55) {{ $hourHeight }}px);"></div>
-
-        {{-- lane dividers --}}
-        <div class="pointer-events-none absolute inset-0 grid"
-             style="grid-template-columns: repeat({{ $laneCount }}, minmax(0, 1fr));">
-            @for ($i = 0; $i < $laneCount; $i++)
-                <div class="border-l border-border/50 first:border-l-0"></div>
-            @endfor
-        </div>
 
         @forelse ($blocks as $block)
             @php

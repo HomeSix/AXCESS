@@ -105,13 +105,6 @@ class DashboardController extends Controller
             'leaveBalance' => $leaveBalance,
             'openMin' => $this->minuteOfDay($branch, true),
             'closeMin' => $this->minuteOfDay($branch, false),
-            'staffList' => User::query()
-                ->where('branch_id', $branch->id)
-                ->active()
-                ->when($actor->role === 'staff', fn ($query) => $query->whereKey($actor->id))
-                ->with('position')
-                ->orderBy('name')
-                ->get(),
         ]);
     }
 
