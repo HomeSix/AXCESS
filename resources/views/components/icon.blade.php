@@ -70,6 +70,11 @@
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
         @break
 
+        @case('lock')
+            <rect x="4" y="10" width="16" height="11" rx="2"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+        @break
+
         @default
             <circle cx="12" cy="12" r="9"/>
     @endswitch

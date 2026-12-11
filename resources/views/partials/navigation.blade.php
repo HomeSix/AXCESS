@@ -28,3 +28,5 @@
 @if (Route::has('audit.index') && auth()->user()?->isAdmin())
     <x-nav-item :href="route('audit.index')" :active="request()->routeIs('audit.*')" icon="list" index="08">Audit log</x-nav-item>
 @endif
+
+<x-nav-item :href="route('password.edit')" :active="request()->routeIs('password.*')" icon="lock" index="09">Password</x-nav-item>
