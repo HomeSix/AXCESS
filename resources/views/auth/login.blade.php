@@ -2,9 +2,8 @@
     <div x-data="{ fill(email) { $refs.email.value = email; $refs.password.value = 'password'; } }">
 
         <div class="mb-6 flex flex-col items-center text-center">
-            <div class="flex w-full items-center justify-center rounded-lg border border-border bg-card px-4 py-3">
-                <img src="{{ asset('images/brand/logo-dark.png') }}" alt="AXCESS" class="h-12 w-auto dark:hidden">
-                <img src="{{ asset('images/brand/logo-light.png') }}" alt="AXCESS" class="hidden h-12 w-auto dark:block">
+            <div class="flex w-full items-center justify-center rounded-lg bg-rail px-4 py-3">
+                <img src="{{ asset('images/brand/logo-dark.png') }}" alt="AXCESS" class="h-14 w-auto">
             </div>
             <h1 class="mt-5 text-2xl font-semibold">Welcome to AXCESS</h1>
             <p class="mt-1 text-sm opacity-70">Sign in to continue</p>
