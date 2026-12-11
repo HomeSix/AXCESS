@@ -118,4 +118,32 @@ class PasswordTest extends TestCase
         $this->assertStringNotContainsString('super-secret-value', json_encode($log->new_values));
         $this->assertStringNotContainsString('super-secret-value', json_encode($log->old_values));
     }
+
+    public function test_other_sessions_are_revoked_and_remember_token_rotated(): void
+    {
+        config(['session.driver' => 'database']);
+
+        \Illuminate\Support\Facades\DB::table('sessions')->insert([
+            'id' => 'other-device-session',
+            'user_id' => $this->staff->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'test',
+            'payload' => '',
+            'last_activity' => time(),
+        ]);
+
+        $oldRememberToken = $this->staff->remember_token;
+
+        $this->actingAs($this->staff)
+            ->put('/password', [
+                'current_password' => 'password',
+                'password' => 'new-password-123',
+                'password_confirmation' => 'new-password-123',
+            ])
+            ->assertRedirect(route('password.edit'));
+
+        $this->assertDatabaseMissing('sessions', ['id' => 'other-device-session']);
+
+        $this->assertNotSame($oldRememberToken, $this->staff->fresh()->remember_token);
+    }
 }
