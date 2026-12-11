@@ -1,8 +1,10 @@
 <x-layouts.guest title="Sign in">
     <div x-data="{ fill(email) { $refs.email.value = email; $refs.password.value = 'password'; } }">
 
-        <div class="mb-6 text-center">
-            <h1 class="text-2xl font-semibold">Welcome to AXCESS</h1>
+        <div class="mb-6 flex flex-col items-center text-center">
+            <img src="{{ asset('images/brand/logo-dark.png') }}" alt="AXCESS" class="h-14 w-auto dark:hidden">
+            <img src="{{ asset('images/brand/logo-light.png') }}" alt="AXCESS" class="hidden h-14 w-auto dark:block">
+            <h1 class="mt-5 text-2xl font-semibold">Welcome to AXCESS</h1>
             <p class="mt-1 text-sm opacity-70">Sign in to continue</p>
         </div>
 
@@ -38,7 +40,7 @@
             </label>
 
             <button type="submit"
-                    class="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition duration-150 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-lg active:translate-y-0 active:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2">
+                    class="w-full rounded-lg bg-fg px-4 py-2.5 text-sm font-semibold text-bg shadow-md transition duration-150 hover:-translate-y-0.5 hover:bg-fg/90 hover:shadow-lg active:translate-y-0 active:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30 focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
                 Sign in
             </button>
         </form>
