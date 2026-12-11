@@ -1,4 +1,4 @@
-{{-- Bare guest shell. No layout decisions — just the page and the slot. --}}
+{{-- Bare guest shell. Centred, no other layout decisions. --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -9,8 +9,10 @@
     @include('partials.styles')
 </head>
 <body>
-    <main>
-        {{ $slot }}
+    <main class="flex min-h-screen items-center justify-center px-4">
+        <div class="w-full max-w-sm">
+            {{ $slot }}
+        </div>
     </main>
 
     @include('partials.scripts')
