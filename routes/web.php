@@ -30,6 +30,7 @@ Route::get('/', [DashboardController::class, 'index'])->middleware('auth')->name
 Route::middleware(['auth'])->group(function () {
     Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
+    Route::view('/help', 'help.index')->name('help');
 });
 
 Route::middleware(['auth'])->group(function () {

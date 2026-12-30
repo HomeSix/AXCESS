@@ -166,6 +166,31 @@ by email). There is no self-registration.
 
 ---
 
+## Help page and multimedia
+
+`/help` (every signed-in user, "Help" in the side rail) holds the site's multimedia:
+five illustrated screens and two captioned videos with transcripts.
+
+The files are generated illustrations of each screen and short captioned text videos.
+To swap in real screenshots or recordings, replace each file in place and keep its name:
+
+| File | Real version would be |
+| --- | --- |
+| `public/images/help/roster-week.png` | Screenshot of Schedule, week view |
+| `public/images/help/today-coverage.png` | Screenshot of the Today board |
+| `public/images/help/leave-form.png` | Screenshot of the new leave request form |
+| `public/images/help/leave-approval.png` | Screenshot of a manager's pending leave list |
+| `public/images/help/standby-list.png` | Screenshot of the Standby list |
+| `public/media/help/leave-walkthrough.mp4` | Screen recording (~24 s, H.264 MP4) of requesting leave |
+| `public/media/help/leave-walkthrough-poster.png` | First frame of that recording |
+| `public/media/help/leave-walkthrough.en.vtt` | Captions retimed to the new recording |
+| `public/media/help/handover-briefing.mp4` | Recorded handover briefing (~18 s, H.264 MP4) |
+| `public/media/help/handover-briefing-poster.png` | First frame of that recording |
+| `public/media/help/handover-briefing.en.vtt` | Captions retimed to the new recording |
+
+After replacing a file, update its alt text, caption or transcript in
+`resources/views/help/index.blade.php` so the text matches what the file actually shows or says.
+
 ## Testing
 
 ```bash

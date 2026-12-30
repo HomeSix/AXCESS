@@ -30,3 +30,5 @@
 @endif
 
 <x-nav-item :href="route('password.edit')" :active="request()->routeIs('password.*')" icon="lock" index="09">Password</x-nav-item>
+
+<x-nav-item :href="route('help')" :active="request()->routeIs('help')" icon="help" index="10">Help</x-nav-item>
