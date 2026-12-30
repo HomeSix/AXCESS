@@ -99,18 +99,23 @@
     <div class="fixed inset-x-0 bottom-0 z-20 flex h-8 items-center justify-between border-t border-border bg-card px-4 transition-[right] duration-200"
          :class="open ? 'lg:right-60' : 'lg:right-0'"
          x-data="{ now: new Date() }" x-init="setInterval(() => now = new Date(), 1000)">
-        <div class="flex items-center gap-4 overflow-hidden">
-            <span class="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">AXCESS</span>
-            <span class="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-muted sm:inline">
+        <div class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden sm:gap-4">
+            <span class="shrink-0 font-mono text-[9px] uppercase tracking-[0.2em] text-muted">AXCESS</span>
+            <span class="hidden min-w-0 truncate font-mono text-[9px] uppercase tracking-[0.16em] text-muted sm:inline">
                 {{ auth()->user()?->branch?->name ?? 'All branches' }}
             </span>
+            <span class="hidden h-3 w-px shrink-0 bg-border sm:inline-block" aria-hidden="true"></span>
+            <a href="https://mavsolutions.com.my" target="_blank" rel="noopener noreferrer"
+               class="inline-flex shrink-0 items-center font-mono text-[9px] uppercase tracking-[0.12em] text-muted underline-offset-4 transition hover:text-fg hover:underline focus-visible:text-fg focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card">
+                Developed by Mav Solutions
+            </a>
         </div>
 
-        <div class="flex items-center gap-4">
+        <div class="ml-3 flex shrink-0 items-center gap-4">
             <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
                 <span x-text="now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })"></span>
             </span>
-            <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">{{ now()->format('D j M Y') }}</span>
+            <span class="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-muted sm:inline">{{ now()->format('D j M Y') }}</span>
         </div>
     </div>
 </div>
