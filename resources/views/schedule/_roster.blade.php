@@ -132,53 +132,5 @@
             <p class="px-4 py-12 text-center text-sm text-muted">No active staff in this branch.</p>
         @endforelse
 
-        {{-- Standby / on-call row --}}
-        <div class="grid border-t border-border bg-subtle/20"
-             style="grid-template-columns: 13rem repeat({{ count($days) }}, minmax(0, 1fr));">
-            <div class="px-3 py-2.5">
-                <p class="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-muted">Standby</p>
-                <p class="mt-1 text-[12px] font-medium text-fg">On-call duties</p>
-            </div>
-
-            @foreach ($days as $day)
-                @php $dayStandby = $standbyByDay->get($day->toDateString(), collect()); @endphp
-
-                <div @class([
-                    'min-h-[3.5rem] border-l border-border p-1',
-                    'bg-primary/[0.04]' => $day->isToday(),
-                    'bg-subtle/30' => $day->isWeekend() && ! $day->isToday(),
-                ])>
-                    <div class="space-y-1">
-                        @forelse ($dayStandby as $duty)
-                            <a @if ($canEdit) href="{{ route('standby.edit', ['standby' => $duty, 'return' => 'schedule']) }}" @endif
-                               @class([
-                                   'block rounded-sm border border-border border-l-2 border-l-amber-600/70 bg-card px-1.5 py-1 transition-colors',
-                                   'hover:border-fg' => $canEdit,
-                               ])>
-                                <p class="truncate text-[11px] font-medium text-fg">{{ $duty->user?->name ?? 'Unassigned' }}</p>
-                                <p class="truncate font-mono text-[9px] uppercase tracking-[0.06em] text-muted">
-                                    On call
-                                    @if ($duty->starts_at && $duty->ends_at)
-                                        · {{ $duty->starts_at->format('H:i') }}–{{ $duty->ends_at->format('H:i') }}
-                                    @endif
-                                </p>
-                                <p class="truncate font-mono text-[9px] uppercase tracking-[0.06em] text-muted">
-                                    {{ $duty->user?->position?->name ?? 'No position' }}
-                                    @if ($duty->department) / {{ $duty->department->name }} @endif
-                                </p>
-                            </a>
-                        @empty
-                            @if ($canEdit)
-                                <a href="{{ route('standby.create', ['date' => $day->toDateString(), 'branch' => $branch->id, 'return' => 'schedule']) }}"
-                                   class="flex h-8 items-center justify-center font-mono text-[10px] text-muted/60 transition hover:text-primary"
-                                   title="Add standby duty on {{ $day->toDateString() }}">+</a>
-                            @else
-                                <p class="px-1 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted/60">—</p>
-                            @endif
-                        @endforelse
-                    </div>
-                </div>
-            @endforeach
-        </div>
     </div>
 </div>

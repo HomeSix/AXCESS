@@ -70,6 +70,7 @@ class StandbyController extends Controller
                 ->route('schedule.index', [
                     'week' => $duty->duty_date->toDateString(),
                     'branch' => $duty->branch_id,
+                    'mode' => 'standby',
                 ])
                 ->with('status', 'Standby duty added.');
         }
@@ -109,6 +110,7 @@ class StandbyController extends Controller
                 ->route('schedule.index', [
                     'week' => $standby->duty_date->toDateString(),
                     'branch' => $standby->branch_id,
+                    'mode' => 'standby',
                 ])
                 ->with('status', 'Standby duty updated.');
         }

@@ -26,10 +26,11 @@ class ScheduleController extends Controller
         $actor = $request->user();
         $branch = $this->resolveBranch($request, $actor);
         $view = $this->resolveView($request, $actor, $branch);
+        $mode = $request->input('mode') === 'standby' ? 'standby' : 'schedule';
 
         if ($view === 'month') {
             $month = $request->filled('month')
-                ? Carbon::createFromFormat('Y-m', $request->string('month'))->startOfMonth()
+                ? Carbon::createFromFormat('Y-m-d', $request->string('month')->toString().'-01')->startOfMonth()
                 : now()->startOfMonth();
 
             $rangeStart = $month->copy()->startOfMonth();
@@ -139,6 +140,7 @@ class ScheduleController extends Controller
             'branch' => $branch,
             'branches' => $actor->isAdmin() ? Branch::query()->orderBy('name')->get() : collect(),
             'view' => $view,
+            'mode' => $mode,
             'rangeStart' => $rangeStart,
             'rangeEnd' => $rangeEnd,
             'gridStart' => $gridStart,

@@ -64,7 +64,7 @@
     <div class="flex items-center gap-2 pt-1">
         <x-button type="submit">{{ $isEdit ? 'Save duty' : 'Add duty' }}</x-button>
         <x-button variant="ghost" :href="($returnToSchedule ?? false)
-            ? route('schedule.index', ['week' => optional($duty->duty_date)->toDateString() ?? now()->toDateString(), 'branch' => $branch->id])
+            ? route('schedule.index', ['week' => optional($duty->duty_date)->toDateString() ?? now()->toDateString(), 'branch' => $branch->id, 'mode' => 'standby'])
             : route('standby.index', ['branch' => $branch->id])">Cancel</x-button>
     </div>
 </form>

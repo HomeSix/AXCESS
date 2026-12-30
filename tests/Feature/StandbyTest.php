@@ -162,13 +162,35 @@ class StandbyTest extends TestCase
         $this->actingAs($this->manager)
             ->get('/schedule?week=2026-02-02')
             ->assertOk()
+            ->assertDontSee('On call');
+
+        $this->actingAs($this->manager)
+            ->get('/schedule?week=2026-02-02&mode=standby')
+            ->assertOk()
+            ->assertSee($this->staff->name)
             ->assertSee('On call')
-            ->assertSee('On-call duties')
-            ->assertSee('Add duty');
+            ->assertSee('standby');
+
+        $this->actingAs($this->manager)
+            ->get('/schedule?view=month&month=2026-02&mode=standby')
+            ->assertOk()
+            ->assertSee($this->staff->name)
+            ->assertSee('On call');
     }
 
-    public function test_schedule_add_duty_button_opens_the_prefilled_standby_form(): void
+    public function test_schedule_toggles_between_schedule_and_standby_and_adds_duty(): void
     {
+        $this->actingAs($this->manager)
+            ->get('/schedule?week=2026-02-02')
+            ->assertOk()
+            ->assertSee('mode=standby', false);
+
+        $this->actingAs($this->manager)
+            ->get('/schedule?week=2026-02-02&mode=standby')
+            ->assertOk()
+            ->assertSee('Add duty')
+            ->assertSee('return=schedule', false);
+
         $this->actingAs($this->manager)
             ->get('/standby/create?date=2026-02-02&return=schedule')
             ->assertOk()
@@ -188,6 +210,7 @@ class StandbyTest extends TestCase
             ->assertRedirect(route('schedule.index', [
                 'week' => '2026-02-04',
                 'branch' => $this->main->id,
+                'mode' => 'standby',
             ]));
 
         $this->assertDatabaseHas('standby_duties', [
