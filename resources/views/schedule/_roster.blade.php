@@ -45,7 +45,14 @@
 
                 @foreach ($days as $day)
                     @php
+                        $leave = $leavesByCell->get($person->id.'|'.$day->toDateString());
                         $cellShifts = $roster->get($person->id.'|'.$day->toDateString(), collect());
+                        $leaveShifts = $cellShifts->filter(
+                            fn ($shift) => $leave && $shift->status === 'cancelled' && $shift->replacements->isEmpty()
+                        );
+                        $visibleShifts = $cellShifts->reject(
+                            fn ($shift) => $leave && $shift->status === 'cancelled'
+                        );
                     @endphp
 
                     <div @class([
@@ -54,7 +61,7 @@
                         'bg-subtle/30' => $day->isWeekend() && ! $day->isToday(),
                     ])>
                         <div class="space-y-1">
-                            @foreach ($cellShifts as $shift)
+                            @foreach ($visibleShifts as $shift)
                                 @php
                                     $slug = $person->position?->slug;
                                     $tone = match ($slug) {
@@ -89,9 +96,31 @@
                                     @endif
                                 </a>
                             @endforeach
+
+                            @if ($leave)
+                                <div class="rounded-sm border border-dashed border-amber-600/50 bg-amber-50/60 px-1.5 py-1 dark:bg-amber-950/20">
+                                    <p class="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-amber-700 dark:text-amber-400">
+                                        On leave
+                                    </p>
+                                    <p class="truncate font-mono text-[9px] uppercase tracking-[0.06em] text-muted">
+                                        {{ ucfirst($leave->leave_type) }}
+                                    </p>
+                                </div>
+
+                                @if ($canEdit && $leaveShifts->isNotEmpty())
+                                    @foreach ($leaveShifts as $leaveShift)
+                                        <a href="{{ route('schedule.reassign', $leaveShift) }}"
+                                           class="block rounded-sm border border-accent/40 bg-card px-1.5 py-1 text-center font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-accent transition-colors hover:border-accent hover:bg-accent/5">
+                                            Assign cover · {{ $leaveShift->starts_at->format('H:i') }}
+                                        </a>
+                                    @endforeach
+                                @elseif ($leaveShifts->isNotEmpty())
+                                    <p class="px-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">Cover needed</p>
+                                @endif
+                            @endif
                         </div>
 
-                        @if ($canEdit && $cellShifts->isEmpty())
+                        @if ($canEdit && $cellShifts->isEmpty() && ! $leave)
                             <a href="{{ route('schedule.create', ['date' => $day->toDateString(), 'user_id' => $person->id]) }}"
                                class="flex h-8 items-center justify-center font-mono text-[10px] text-muted/60 transition hover:text-primary"
                                title="Add shift for {{ $person->name }} on {{ $day->toDateString() }}">+</a>

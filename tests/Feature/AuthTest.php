@@ -27,7 +27,11 @@ class AuthTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertSee('name="email"', false)
-            ->assertSee('name="password"', false);
+            ->assertSee('name="password"', false)
+            ->assertHeader('Pragma', 'no-cache')
+            ->assertHeader('Expires', '0');
+
+        $this->assertStringContainsString('no-store', $this->get('/login')->headers->get('Cache-Control'));
     }
 
     public function test_manager_can_log_in(): void

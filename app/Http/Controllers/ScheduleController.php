@@ -57,6 +57,51 @@ class ScheduleController extends Controller
 
         $shiftsByDay = $shifts->groupBy(fn (Shift $shift) => $shift->starts_at->toDateString());
 
+        $leaves = LeaveRequest::query()
+            ->with('user.position')
+            ->where('status', 'approved')
+            ->whereHas('user', fn ($query) => $query->where('branch_id', $branch->id))
+            ->when($actor->role === 'staff', fn ($query) => $query->where('user_id', $actor->id))
+            ->whereDate('starts_on', '<=', $gridEnd->toDateString())
+            ->whereDate('ends_on', '>=', $gridStart->toDateString())
+            ->get();
+
+        $leavesByCell = collect();
+        $leavesByDay = collect();
+
+        foreach ($leaves as $leave) {
+            $cursor = $leave->starts_on->copy()->startOfDay();
+            $first = $gridStart->copy()->startOfDay();
+            $last = $leave->ends_on->copy()->startOfDay();
+            $final = $gridEnd->copy()->startOfDay();
+
+            if ($cursor->lessThan($first)) {
+                $cursor = $first->copy();
+            }
+
+            if ($last->greaterThan($final)) {
+                $last = $final->copy();
+            }
+
+            while ($cursor->lessThanOrEqualTo($last)) {
+                $date = $cursor->toDateString();
+                $leavesByCell->put($leave->user_id.'|'.$date, $leave);
+                $leavesByDay->put($date, $leavesByDay->get($date, collect())->push($leave));
+                $cursor->addDay();
+            }
+        }
+
+        // Cancelled leave shifts with no replacement yet still need someone assigned.
+        $coverNeeded = $shifts->filter(function (Shift $shift) use ($leaves) {
+            if ($shift->status !== 'cancelled' || $shift->replacements->isNotEmpty()) {
+                return false;
+            }
+
+            return $leaves->contains(fn (LeaveRequest $leave) => (int) $leave->user_id === (int) $shift->user_id
+                && $leave->starts_on->toDateString() <= $shift->ends_at->toDateString()
+                && $leave->ends_on->toDateString() >= $shift->starts_at->toDateString());
+        })->values();
+
         $days = [];
         $staffList = collect();
         $roster = collect();
@@ -98,6 +143,10 @@ class ScheduleController extends Controller
             'gridEnd' => $gridEnd,
             'shifts' => $shifts,
             'shiftsByDay' => $shiftsByDay,
+            'leaves' => $leaves,
+            'leavesByCell' => $leavesByCell,
+            'leavesByDay' => $leavesByDay,
+            'coverNeeded' => $coverNeeded,
             'days' => $days,
             'staffList' => $staffList,
             'roster' => $roster,
@@ -253,7 +302,7 @@ class ScheduleController extends Controller
         $actor = $request->user();
         $this->authorizeShift($actor, $shift);
 
-        abort_if($shift->status === 'cancelled', 404);
+        abort_unless($this->canReassign($shift), 404);
 
         return view('schedule.reassign', [
             'shift' => $shift->load('user.position', 'breaks'),
@@ -261,6 +310,11 @@ class ScheduleController extends Controller
             'candidates' => User::query()
                 ->where('branch_id', $shift->branch_id)
                 ->whereKeyNot($shift->user_id)
+                ->whereNotIn('id', LeaveRequest::query()
+                    ->where('status', 'approved')
+                    ->whereDate('starts_on', '<=', $shift->ends_at->toDateString())
+                    ->whereDate('ends_on', '>=', $shift->starts_at->toDateString())
+                    ->pluck('user_id'))
                 ->active()
                 ->orderBy('name')
                 ->get(),
@@ -277,7 +331,7 @@ class ScheduleController extends Controller
         $actor = $request->user();
         $this->authorizeShift($actor, $shift);
 
-        abort_if($shift->status === 'cancelled', 404);
+        abort_unless($this->canReassign($shift), 404);
 
         $data = $request->validate([
             'replacement_user_id' => ['required', 'exists:users,id'],
@@ -301,6 +355,19 @@ class ScheduleController extends Controller
         if ($replacement->status !== 'active') {
             throw ValidationException::withMessages([
                 'replacement_user_id' => 'That staff member is inactive.',
+            ]);
+        }
+
+        $onLeave = LeaveRequest::query()
+            ->where('user_id', $replacement->id)
+            ->where('status', 'approved')
+            ->whereDate('starts_on', '<=', $shift->ends_at->toDateString())
+            ->whereDate('ends_on', '>=', $shift->starts_at->toDateString())
+            ->exists();
+
+        if ($onLeave) {
+            throw ValidationException::withMessages([
+                'replacement_user_id' => 'That staff member is on approved leave on that date.',
             ]);
         }
 
@@ -541,8 +608,8 @@ class ScheduleController extends Controller
         $onLeave = LeaveRequest::query()
             ->where('user_id', $data['user_id'])
             ->where('status', 'approved')
-            ->where('starts_on', '<=', $end->toDateString())
-            ->where('ends_on', '>=', $start->toDateString())
+            ->whereDate('starts_on', '<=', $end->toDateString())
+            ->whereDate('ends_on', '>=', $start->toDateString())
             ->exists();
 
         if ($onLeave) {
@@ -557,6 +624,28 @@ class ScheduleController extends Controller
         if (! $actor->managesBranch($shift->branch_id)) {
             abort(403);
         }
+    }
+
+    /**
+     * A live shift can be reassigned; so can a shift cancelled by approved leave
+     * until a replacement has been found for it.
+     */
+    private function canReassign(Shift $shift): bool
+    {
+        if ($shift->status !== 'cancelled') {
+            return true;
+        }
+
+        if ($shift->replacements()->exists()) {
+            return false;
+        }
+
+        return LeaveRequest::query()
+            ->where('user_id', $shift->user_id)
+            ->where('status', 'approved')
+            ->whereDate('starts_on', '<=', $shift->starts_at->toDateString())
+            ->whereDate('ends_on', '>=', $shift->starts_at->toDateString())
+            ->exists();
     }
 
     /**

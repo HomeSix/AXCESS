@@ -11,7 +11,11 @@
 
         @while ($day->lessThanOrEqualTo($gridEnd))
             @php
-                $dayShifts = $shiftsByDay->get($day->toDateString(), collect());
+                $dayLeaves = $leavesByDay->get($day->toDateString(), collect());
+                $dayShifts = $shiftsByDay->get($day->toDateString(), collect())->reject(
+                    fn ($shift) => $shift->status === 'cancelled'
+                        && $dayLeaves->contains('user_id', $shift->user_id)
+                );
                 $inMonth = $day->month === $rangeStart->month;
                 $isToday = $day->isToday();
             @endphp
@@ -41,6 +45,12 @@
                         <div class="truncate rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[11px] text-zinc-700">
                             <span class="font-medium">{{ $shift->starts_at->format('H:i') }}</span>
                             {{ $shift->user?->name }}
+                        </div>
+                    @endforeach
+
+                    @foreach ($dayLeaves as $leave)
+                        <div class="truncate rounded border border-dashed border-amber-600/40 px-1.5 py-0.5 text-[11px] text-amber-700 dark:text-amber-400">
+                            {{ $leave->user?->name }} · On leave
                         </div>
                     @endforeach
 

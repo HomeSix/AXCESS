@@ -25,5 +25,14 @@
     </footer>
 
     @include('partials.scripts')
+    <script>
+        // If the browser restores this page from bfcache after sign-in, reload so the
+        // guest middleware can redirect the authenticated user to the dashboard.
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
 </body>
 </html>
