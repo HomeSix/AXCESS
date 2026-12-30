@@ -75,6 +75,7 @@
                 @include('partials.dayboard', [
                     'day' => now(),
                     'shifts' => $shiftsToday,
+                    'leaves' => $leavesToday,
                     'lanes' => $staffList,
                     'openMin' => $openMin,
                     'closeMin' => $closeMin,

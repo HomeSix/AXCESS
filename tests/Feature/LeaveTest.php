@@ -187,9 +187,44 @@ class LeaveTest extends TestCase
             ->assertSessionHasErrors('leave');
     }
 
-    public function test_approval_warns_about_overlapping_shifts(): void
+    public function test_approval_cancels_overlapping_shifts_and_marks_the_roster_on_leave(): void
     {
-        Shift::query()->create([
+        $overlapping = Shift::query()->create([
+            'user_id' => $this->staff->id,
+            'branch_id' => $this->main->id,
+            'starts_at' => $this->inDays(5).' 08:00:00',
+            'ends_at' => $this->inDays(5).' 16:00:00',
+        ]);
+
+        $unrelated = Shift::query()->create([
+            'user_id' => $this->staff->id,
+            'branch_id' => $this->main->id,
+            'starts_at' => $this->inDays(10).' 08:00:00',
+            'ends_at' => $this->inDays(10).' 16:00:00',
+        ]);
+
+        $leave = $this->leaveFor($this->staff, 'pending');
+
+        $this->actingAs($this->manager)
+            ->patch("/leave/{$leave->id}/approve")
+            ->assertRedirect(route('leave.index'))
+            ->assertSessionHas('status', fn (string $message) => str_contains($message, 'removed from the schedule'));
+
+        $this->assertSame('cancelled', $overlapping->fresh()->status);
+        $this->assertSame('scheduled', $unrelated->fresh()->status);
+        $this->assertNull($leave->fresh()->manager_notes);
+
+        $this->actingAs($this->manager)
+            ->get('/schedule?week='.$this->inDays(5))
+            ->assertOk()
+            ->assertSee('On leave')
+            ->assertSee('Cover needed')
+            ->assertSee('Assign replacement');
+    }
+
+    public function test_a_shift_cancelled_by_leave_can_be_reassigned_once(): void
+    {
+        $shift = Shift::query()->create([
             'user_id' => $this->staff->id,
             'branch_id' => $this->main->id,
             'starts_at' => $this->inDays(5).' 08:00:00',
@@ -202,7 +237,25 @@ class LeaveTest extends TestCase
             ->patch("/leave/{$leave->id}/approve")
             ->assertRedirect(route('leave.index'));
 
-        $this->assertStringContainsString('1 shift overlaps', $leave->fresh()->manager_notes);
+        $replacement = $this->user('staff', $this->main->id, 'replacement@axcess.test');
+
+        $this->actingAs($this->manager)
+            ->post("/schedule/{$shift->id}/reassign", [
+                'replacement_user_id' => $replacement->id,
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('shifts', [
+            'user_id' => $replacement->id,
+            'status' => 'scheduled',
+            'starts_at' => $this->inDays(5).' 08:00:00',
+        ]);
+
+        $this->actingAs($this->manager)
+            ->post("/schedule/{$shift->id}/reassign", [
+                'replacement_user_id' => $this->northStaff->id,
+            ])
+            ->assertNotFound();
     }
 
     public function test_manager_only_sees_their_branch_on_the_index(): void

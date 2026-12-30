@@ -129,7 +129,9 @@ re-checking the shift length, since the shift already exists.
 
 - Types: annual, sick, emergency, unpaid, other. Reason required.
 - Overlap with existing pending/approved leave is rejected.
-- Approving appends a warning when shifts overlap the leave.
+- Approving cancels the staff member's overlapping shifts, marks those days **On leave** on the
+  schedule, and lists the slots under **Cover needed** so a manager can assign a replacement
+  (the cancelled shift can be reassigned once).
 - Allowance = per-staff override → position default → 14 days. Only **approved** leave counts;
   pending is shown but not deducted. Counters reset each calendar year.
 

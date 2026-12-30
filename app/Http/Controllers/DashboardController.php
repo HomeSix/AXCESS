@@ -31,6 +31,16 @@ class DashboardController extends Controller
             ->orderBy('starts_at')
             ->get();
 
+        $leavesToday = LeaveRequest::query()
+            ->with('user')
+            ->where('status', 'approved')
+            ->whereHas('user', fn ($query) => $query->where('branch_id', $branch->id))
+            ->when($actor->role === 'staff', fn ($query) => $query->where('user_id', $actor->id))
+            ->whereDate('starts_on', '<=', now()->toDateString())
+            ->whereDate('ends_on', '>=', now()->toDateString())
+            ->get()
+            ->keyBy('user_id');
+
         $pendingLeave = LeaveRequest::query()
             ->with('user.position')
             ->pending()
@@ -81,6 +91,7 @@ class DashboardController extends Controller
             $upcomingShift = Shift::query()
                 ->with('department')
                 ->where('user_id', $actor->id)
+                ->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>', now())
                 ->orderBy('starts_at')
                 ->first();
@@ -97,6 +108,7 @@ class DashboardController extends Controller
             'branch' => $branch,
             'branches' => $actor->isAdmin() ? Branch::query()->orderBy('name')->get() : collect(),
             'shiftsToday' => $shiftsToday,
+            'leavesToday' => $leavesToday,
             'pendingLeave' => $pendingLeave,
             'stats' => $stats,
             'coverage' => $coverage,

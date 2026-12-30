@@ -102,14 +102,17 @@ class LeaveController extends Controller
 
         $overlappingShifts = Shift::query()
             ->where('user_id', $leaveRequest->user_id)
+            ->where('status', '!=', 'cancelled')
             ->where('starts_at', '<', $leaveRequest->ends_on->copy()->endOfDay())
             ->where('ends_at', '>', $leaveRequest->starts_on->copy()->startOfDay())
-            ->count();
+            ->get();
 
-        if ($overlappingShifts > 0) {
-            $notes = trim($notes.' '.$overlappingShifts
-                .' '.($overlappingShifts === 1 ? 'shift overlaps' : 'shifts overlap')
-                .' this leave — reassign or cancel.');
+        // Clear the staff member's roster for the leave period. Their cancelled shifts stay
+        // visible as "On leave" so a manager can assign a replacement to each slot.
+        foreach ($overlappingShifts as $shift) {
+            $shift->update(['status' => 'cancelled']);
+
+            AuditLog::record('shift.cancelled', $shift, ['status' => 'scheduled'], ['status' => 'cancelled'], 'leave.approved');
         }
 
         $leaveRequest->update([
@@ -120,16 +123,24 @@ class LeaveController extends Controller
         ]);
 
         $selfReviewed = $actor->is($leaveRequest->user);
+        $cancelledCount = $overlappingShifts->count();
 
         AuditLog::record('leave.approved', $leaveRequest, [], [
             'status' => 'approved',
             'reviewed_by' => $actor->id,
-            'overlapping_shifts' => $overlappingShifts,
+            'overlapping_shifts' => $cancelledCount,
         ], $selfReviewed ? 'self-approved' : null);
+
+        $status = 'Leave approved.';
+
+        if ($cancelledCount > 0) {
+            $status .= ' '.$cancelledCount.' '.($cancelledCount === 1 ? 'shift was' : 'shifts were')
+                .' removed from the schedule — assign a replacement on the Schedule page.';
+        }
 
         return redirect()
             ->route('leave.index')
-            ->with('status', 'Leave approved.');
+            ->with('status', $status);
     }
 
     public function reject(Request $request, LeaveRequest $leaveRequest): RedirectResponse

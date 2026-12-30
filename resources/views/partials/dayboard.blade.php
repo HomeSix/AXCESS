@@ -40,7 +40,10 @@
 
     {{-- Staff rows --}}
     @forelse ($staff as $person)
-        @php $personShifts = $shiftsByUser->get($person->id, collect()); @endphp
+        @php
+            $personShifts = $shiftsByUser->get($person->id, collect());
+            $onLeave = ($leaves ?? collect())->get($person->id);
+        @endphp
 
         <div class="flex border-b border-border/60 last:border-b-0">
             <div class="w-40 shrink-0 border-r border-border px-2 py-2 sm:w-48">
@@ -58,6 +61,12 @@
                 @if ($nowPercent !== null)
                     <div class="pointer-events-none absolute inset-y-0 z-10 border-l border-primary/50"
                          style="left: {{ $nowPercent }}%;"></div>
+                @endif
+
+                @if ($onLeave && $personShifts->isEmpty())
+                    <span class="absolute inset-y-2 left-2 z-0 flex items-center rounded-sm border border-dashed border-amber-600/40 px-2 font-mono text-[10px] uppercase tracking-[0.1em] text-amber-700 dark:text-amber-400">
+                        On leave
+                    </span>
                 @endif
 
                 @foreach ($personShifts as $shift)
