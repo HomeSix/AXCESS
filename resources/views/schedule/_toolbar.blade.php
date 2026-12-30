@@ -80,6 +80,16 @@
         </div>
 
         @if ($canEdit)
+            @php
+                $standbyParams = [
+                    'date' => $rangeStart->toDateString(),
+                    'return' => 'schedule',
+                ];
+                if ($actor->isAdmin()) {
+                    $standbyParams['branch'] = $branch->id;
+                }
+            @endphp
+            <x-button :href="route('standby.create', $standbyParams)" size="sm" variant="secondary">Add duty</x-button>
             <x-button :href="route('schedule.create')" size="sm">Add shift</x-button>
         @endif
     </div>

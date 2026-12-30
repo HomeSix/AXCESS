@@ -162,7 +162,38 @@ class StandbyTest extends TestCase
         $this->actingAs($this->manager)
             ->get('/schedule?week=2026-02-02')
             ->assertOk()
-            ->assertSee('On call');
+            ->assertSee('On call')
+            ->assertSee('On-call duties')
+            ->assertSee('Add duty');
+    }
+
+    public function test_schedule_add_duty_button_opens_the_prefilled_standby_form(): void
+    {
+        $this->actingAs($this->manager)
+            ->get('/standby/create?date=2026-02-02&return=schedule')
+            ->assertOk()
+            ->assertSee('value="2026-02-02"', false)
+            ->assertSee('name="return"', false);
+    }
+
+    public function test_standby_created_from_the_schedule_returns_to_the_schedule(): void
+    {
+        $this->actingAs($this->manager)
+            ->post('/standby', [
+                'branch_id' => $this->main->id,
+                'user_id' => $this->staff->id,
+                'duty_date' => '2026-02-04',
+                'return' => 'schedule',
+            ])
+            ->assertRedirect(route('schedule.index', [
+                'week' => '2026-02-04',
+                'branch' => $this->main->id,
+            ]));
+
+        $this->assertDatabaseHas('standby_duties', [
+            'user_id' => $this->staff->id,
+            'duty_date' => '2026-02-04 00:00:00',
+        ]);
     }
 
     private function user(string $role, int $branchId, string $email, int $positionId): User

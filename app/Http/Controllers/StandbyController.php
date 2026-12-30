@@ -44,10 +44,15 @@ class StandbyController extends Controller
         $actor = $request->user();
         $branch = $this->resolveBranch($request, $actor);
 
+        $date = $request->filled('date')
+            ? Carbon::parse($request->string('date'))->toDateString()
+            : now()->toDateString();
+
         return view('standby.create', $this->formData(
             $actor,
             $branch,
-            new StandbyDuty(['duty_date' => now()->toDateString(), 'status' => 'scheduled']),
+            new StandbyDuty(['duty_date' => $date, 'status' => 'scheduled']),
+            $request->query('return') === 'schedule',
         ));
     }
 
@@ -60,6 +65,15 @@ class StandbyController extends Controller
 
         AuditLog::record('standby.created', $duty, [], $this->auditedFields($duty));
 
+        if ($request->input('return') === 'schedule') {
+            return redirect()
+                ->route('schedule.index', [
+                    'week' => $duty->duty_date->toDateString(),
+                    'branch' => $duty->branch_id,
+                ])
+                ->with('status', 'Standby duty added.');
+        }
+
         return redirect()
             ->route('standby.index', ['branch' => $duty->branch_id])
             ->with('status', 'Standby duty added.');
@@ -70,7 +84,12 @@ class StandbyController extends Controller
         $actor = $request->user();
         $this->authorizeDuty($actor, $standby);
 
-        return view('standby.edit', $this->formData($actor, $standby->branch, $standby));
+        return view('standby.edit', $this->formData(
+            $actor,
+            $standby->branch,
+            $standby,
+            $request->query('return') === 'schedule',
+        ));
     }
 
     public function update(Request $request, StandbyDuty $standby): RedirectResponse
@@ -84,6 +103,15 @@ class StandbyController extends Controller
         $standby->update($data);
 
         AuditLog::record('standby.updated', $standby, $old, $this->auditedFields($standby->fresh()));
+
+        if ($request->input('return') === 'schedule') {
+            return redirect()
+                ->route('schedule.index', [
+                    'week' => $standby->duty_date->toDateString(),
+                    'branch' => $standby->branch_id,
+                ])
+                ->with('status', 'Standby duty updated.');
+        }
 
         return redirect()
             ->route('standby.index', ['branch' => $standby->branch_id])
@@ -129,12 +157,13 @@ class StandbyController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function formData(User $actor, Branch $branch, StandbyDuty $duty): array
+    private function formData(User $actor, Branch $branch, StandbyDuty $duty, bool $returnToSchedule = false): array
     {
         return [
             'actor' => $actor,
             'branch' => $branch,
             'duty' => $duty,
+            'returnToSchedule' => $returnToSchedule,
             'staff' => User::query()
                 ->where('branch_id', $branch->id)
                 ->active()

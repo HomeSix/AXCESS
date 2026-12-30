@@ -13,6 +13,9 @@
     @endif
 
     <input type="hidden" name="branch_id" value="{{ $branch->id }}">
+    @if ($returnToSchedule ?? false)
+        <input type="hidden" name="return" value="schedule">
+    @endif
 
     @if ($errors->any())
         <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -60,6 +63,8 @@
 
     <div class="flex items-center gap-2 pt-1">
         <x-button type="submit">{{ $isEdit ? 'Save duty' : 'Add duty' }}</x-button>
-        <x-button variant="ghost" :href="route('standby.index', ['branch' => $branch->id])">Cancel</x-button>
+        <x-button variant="ghost" :href="($returnToSchedule ?? false)
+            ? route('schedule.index', ['week' => optional($duty->duty_date)->toDateString() ?? now()->toDateString(), 'branch' => $branch->id])
+            : route('standby.index', ['branch' => $branch->id])">Cancel</x-button>
     </div>
 </form>

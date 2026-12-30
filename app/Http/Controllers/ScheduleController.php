@@ -132,6 +132,8 @@ class ScheduleController extends Controller
             ->orderBy('duty_date')
             ->get();
 
+        $standbyByDay = $standby->groupBy(fn (StandbyDuty $duty) => $duty->duty_date->toDateString());
+
         return view('schedule.index', [
             'actor' => $actor,
             'branch' => $branch,
@@ -151,6 +153,7 @@ class ScheduleController extends Controller
             'staffList' => $staffList,
             'roster' => $roster,
             'standby' => $standby,
+            'standbyByDay' => $standbyByDay,
             'canEdit' => $actor->canManage() && $actor->managesBranch($branch->id),
         ]);
     }
