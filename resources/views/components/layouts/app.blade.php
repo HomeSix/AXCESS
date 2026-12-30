@@ -116,5 +116,13 @@
 </div>
 
 @include('partials.scripts')
+<script>
+    // Reload when a protected page is restored from bfcache (for example after sign-out).
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+</script>
 </body>
 </html>
