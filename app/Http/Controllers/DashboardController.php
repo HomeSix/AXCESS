@@ -8,6 +8,7 @@ use App\Models\Shift;
 use App\Models\StandbyDuty;
 use App\Models\User;
 use App\Services\CoverageService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -145,10 +146,31 @@ class DashboardController extends Controller
         return $value;
     }
 
+    public function selectBranch(Request $request): RedirectResponse
+    {
+        $actor = $request->user();
+        abort_unless($actor?->isAdmin(), 403);
+
+        $data = $request->validate([
+            'branch' => ['required', 'exists:branches,id'],
+        ]);
+
+        $request->session()->put('dashboard_branch', (int) $data['branch']);
+
+        return redirect()->route('dashboard');
+    }
+
     private function resolveBranch(Request $request, User $actor): Branch
     {
         if ($actor->isAdmin()) {
-            $id = $request->integer('branch') ?: Branch::query()->orderBy('id')->value('id');
+            $id = $request->integer('branch')
+                ?: $request->session()->get('dashboard_branch')
+                ?: Branch::query()->orderBy('id')->value('id');
+
+            if ($request->filled('branch')) {
+                $request->session()->put('dashboard_branch', (int) $id);
+            }
+
             $branch = $id ? Branch::query()->find($id) : null;
         } else {
             $branch = $actor->branch_id ? Branch::query()->find($actor->branch_id) : null;

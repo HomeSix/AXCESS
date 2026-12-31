@@ -194,4 +194,37 @@ class DashboardTest extends TestCase
             'status' => 'active',
         ]);
     }
+
+    public function test_admin_can_switch_branch_on_the_today_page(): void
+    {
+        $north = Branch::query()->create([
+            'name' => 'North Clinic', 'code' => 'NORTH', 'opens_at' => '09:00', 'closes_at' => '19:00',
+        ]);
+
+        $admin = User::query()->create([
+            'name' => 'Admin', 'email' => 'admin@axcess.test', 'password' => 'password',
+            'role' => 'admin', 'status' => 'active',
+        ]);
+
+        $response = $this->actingAs($admin)->get('/?branch='.$north->id);
+
+        $response->assertOk()->assertSee('North Clinic');
+        $this->assertSame($north->id, $response->viewData('branch')->id);
+
+        $this->actingAs($admin)
+            ->post('/today/branch', ['branch' => $north->id])
+            ->assertRedirect(route('dashboard'));
+
+        $this->actingAs($admin)
+            ->get('/')
+            ->assertOk()
+            ->assertSee('North Clinic');
+    }
+
+    public function test_manager_cannot_change_the_admin_dashboard_branch(): void
+    {
+        $this->actingAs($this->manager)
+            ->post('/today/branch', ['branch' => $this->branch->id])
+            ->assertForbidden();
+    }
 }

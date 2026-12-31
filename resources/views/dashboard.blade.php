@@ -15,8 +15,9 @@
 
             <div class="flex items-end gap-3">
                 @if ($actor->isAdmin())
-                    <form method="GET" action="{{ route('dashboard') }}">
-                        <x-select name="branch" class="w-44" onchange="this.form.submit()">
+                    <form method="POST" action="{{ route('dashboard.branch') }}">
+                        @csrf
+                        <x-select name="branch" class="w-44" onchange="this.form.submit()" aria-label="Branch">
                             @foreach ($branches as $option)
                                 <option value="{{ $option->id }}" @selected($option->id === $branch->id)>{{ $option->name }}</option>
                             @endforeach

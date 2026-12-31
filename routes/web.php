@@ -26,6 +26,7 @@ Route::post('/logout', [App\Http\Controllers\Auth\LoginController::class, 'logou
     ->name('logout');
 
 Route::get('/', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
+Route::post('/today/branch', [DashboardController::class, 'selectBranch'])->middleware('auth')->name('dashboard.branch');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
