@@ -53,6 +53,9 @@
                         $visibleShifts = $cellShifts->reject(
                             fn ($shift) => $leave && $shift->status === 'cancelled'
                         );
+                        $cellStandby = ($inlineStandby ?? false)
+                            ? ($standbyByDay ?? collect())->get($day->toDateString(), collect())->where('user_id', $person->id)
+                            : collect();
                     @endphp
 
                     <div @class([
@@ -118,6 +121,29 @@
                                     <p class="px-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">Cover needed</p>
                                 @endif
                             @endif
+
+                            @foreach ($cellStandby as $duty)
+                                <div @class([
+                                    'rounded-sm border border-border border-l-2 border-l-amber-600/70 bg-card px-1.5 py-1',
+                                    'opacity-60' => $duty->status === 'cancelled',
+                                ])>
+                                    <p @class([
+                                        'font-mono text-[10px] font-medium uppercase tracking-[0.08em]',
+                                        'text-amber-700 dark:text-amber-400' => $duty->status !== 'cancelled',
+                                        'text-muted line-through' => $duty->status === 'cancelled',
+                                    ])>
+                                        {{ $duty->status === 'cancelled' ? 'Standby cancelled' : 'Standby' }}
+                                    </p>
+                                    <p class="truncate font-mono text-[9px] uppercase tracking-[0.06em] text-muted tabular">
+                                        @if ($duty->starts_at && $duty->ends_at)
+                                            {{ $duty->starts_at->format('H:i') }}–{{ $duty->ends_at->format('H:i') }}
+                                        @else
+                                            All day
+                                        @endif
+                                        @if ($duty->department) · {{ $duty->department->name }} @endif
+                                    </p>
+                                </div>
+                            @endforeach
                         </div>
 
                         @if ($canEdit && $cellShifts->isEmpty() && ! $leave)

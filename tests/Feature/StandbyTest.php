@@ -178,6 +178,39 @@ class StandbyTest extends TestCase
             ->assertSee('On call');
     }
 
+    public function test_staff_sees_their_own_standby_on_the_combined_schedule(): void
+    {
+        StandbyDuty::query()->create([
+            'user_id' => $this->staff->id,
+            'branch_id' => $this->main->id,
+            'duty_date' => '2026-02-02',
+            'starts_at' => '2026-02-02 18:00:00',
+            'ends_at' => '2026-02-02 22:00:00',
+            'status' => 'scheduled',
+        ]);
+
+        StandbyDuty::query()->create([
+            'user_id' => $this->manager->id,
+            'branch_id' => $this->main->id,
+            'duty_date' => '2026-02-03',
+            'status' => 'scheduled',
+        ]);
+
+        $this->actingAs($this->staff)
+            ->get('/schedule?week=2026-02-02')
+            ->assertOk()
+            ->assertSee('Standby')
+            ->assertSee('18:00–22:00')
+            ->assertDontSee($this->manager->name);
+
+        $this->actingAs($this->staff)
+            ->get('/schedule?view=month&month=2026-02')
+            ->assertOk()
+            ->assertSee('Standby')
+            ->assertSee('18:00–22:00')
+            ->assertDontSee($this->manager->name);
+    }
+
     public function test_schedule_toggles_between_schedule_and_standby_and_adds_duty(): void
     {
         $this->actingAs($this->manager)

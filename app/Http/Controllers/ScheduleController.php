@@ -128,6 +128,7 @@ class ScheduleController extends Controller
         $standby = StandbyDuty::query()
             ->with(['user.position', 'department'])
             ->where('branch_id', $branch->id)
+            ->when($actor->role === 'staff', fn ($query) => $query->where('user_id', $actor->id))
             ->whereDate('duty_date', '>=', $gridStart->toDateString())
             ->whereDate('duty_date', '<=', $gridEnd->toDateString())
             ->orderBy('duty_date')
@@ -156,6 +157,7 @@ class ScheduleController extends Controller
             'roster' => $roster,
             'standby' => $standby,
             'standbyByDay' => $standbyByDay,
+            'inlineStandby' => $actor->role === 'staff' && $mode === 'schedule',
             'canEdit' => $actor->canManage() && $actor->managesBranch($branch->id),
         ]);
     }

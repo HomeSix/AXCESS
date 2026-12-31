@@ -16,6 +16,9 @@
                     fn ($shift) => $shift->status === 'cancelled'
                         && $dayLeaves->contains('user_id', $shift->user_id)
                 );
+                $dayStandby = ($inlineStandby ?? false)
+                    ? $standbyByDay->get($day->toDateString(), collect())
+                    : collect();
                 $inMonth = $day->month === $rangeStart->month;
                 $isToday = $day->isToday();
             @endphp
@@ -51,6 +54,18 @@
                     @foreach ($dayLeaves as $leave)
                         <div class="truncate rounded border border-dashed border-amber-600/40 px-1.5 py-0.5 text-[11px] text-amber-700 dark:text-amber-400">
                             {{ $leave->user?->name }} · On leave
+                        </div>
+                    @endforeach
+
+                    @foreach ($dayStandby as $duty)
+                        <div @class([
+                            'truncate rounded border border-amber-600/30 bg-amber-50/50 px-1.5 py-0.5 text-[11px] text-amber-800 dark:bg-amber-950/20 dark:text-amber-300',
+                            'line-through opacity-60' => $duty->status === 'cancelled',
+                        ])>
+                            Standby
+                            @if ($duty->starts_at && $duty->ends_at)
+                                · {{ $duty->starts_at->format('H:i') }}–{{ $duty->ends_at->format('H:i') }}
+                            @endif
                         </div>
                     @endforeach
 
